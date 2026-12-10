@@ -1,3 +1,5 @@
+# Always run from the project root, whatever the caller's working directory is.
+Set-Location (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent)
 # PostToolUse hook: append a structured trace line to docs/traces/pipeline.log
 # Covers TOOL_CALL and TOOL_COMPLETE events for all tools.
 # Never blocks (always exits 0). Exit 2 would block the tool call, which is not this hook's job.

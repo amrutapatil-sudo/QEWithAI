@@ -1,3 +1,5 @@
+# Always run from the project root, whatever the caller's working directory is.
+Set-Location (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent)
 # PostToolUse hook: validate agent output after Write or Edit.
 # Checks: correct artifact path, required sections present, no production code before design review.
 # Exit 2 feeds the message back to Claude so it can fix the issue.

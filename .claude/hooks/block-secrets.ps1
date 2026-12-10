@@ -1,3 +1,5 @@
+# Always run from the project root, whatever the caller's working directory is.
+Set-Location (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent)
 # PreToolUse hook: block access to secret files. Exit code 2 = block and tell Claude why.
 $raw = [Console]::In.ReadToEnd()
 try { $data = $raw | ConvertFrom-Json } catch { exit 0 }

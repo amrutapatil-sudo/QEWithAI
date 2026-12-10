@@ -1,3 +1,5 @@
+# Always run from the project root, whatever the caller's working directory is.
+Set-Location (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent)
 # PostToolUse hook: estimate tokens used per agent and enforce the budgets in
 # instructions/agent-config.md §1. Emits BUDGET_80 (warn) and BUDGET_EXCEEDED (halt, exit 2).
 # Needs CLAUDE_AGENT_NAME (set by the orchestrator); without it the hook does nothing.

@@ -1,3 +1,5 @@
+# Always run from the project root, whatever the caller's working directory is.
+Set-Location (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent)
 # Stop hook: informational SDLC progress summary (never blocks).
 $steps = [ordered]@{
     'jira-stories.md'        = 'Step 0 Jira stories'
