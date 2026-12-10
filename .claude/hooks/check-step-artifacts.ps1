@@ -2,17 +2,30 @@
 Set-Location (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent)
 # Stop hook: informational SDLC progress summary (never blocks).
 $steps = [ordered]@{
-    'jira-stories.md'        = 'Step 0 Jira stories'
-    'requirements.md'        = 'Step 1 Requirements'
-    'architecture.md'        = 'Step 2 Architecture'
-    'design-review.md'       = 'Step 3 Design review'
-    'impl-plan.md'           = 'Step 4 Implementation plan'
-    'code-review.md'         = 'Step 6 Code review'
-    'verification-report.md' = 'Step 7 Verify'
+    'jira-stories.md'        = 'Step 0  Jira stories       (docs/jira-stories.md)'
+    'requirements.md'        = 'Step 1  Requirements        (docs/requirements.md)'
+    'architecture.md'        = 'Step 2  Architecture        (docs/architecture.md)'
+    'design-review.md'       = 'Step 3  Design review       (docs/design-review.md)'
+    'impl-plan.md'           = 'Step 4  Impl plan           (docs/impl-plan.md)'
 }
 $lines = foreach ($f in $steps.Keys) {
     $mark = if (Test-Path "docs/$f") { '[x]' } else { '[ ]' }
-    "$mark $($steps[$f])  (docs/$f)"
+    "$mark $($steps[$f])"
 }
+# Step 5: check for src/ code
+$step5 = if (Test-Path 'src/backend/src/app.ts') { '[x]' } else { '[ ]' }
+$lines += "$step5 Step 5  Implementation     (src/backend/src/app.ts)"
+# Steps 6 and 7
+$late = [ordered]@{
+    'code-review.md'         = 'Step 6  Code review        (docs/code-review.md)'
+    'verification-report.md' = 'Step 7  Verify             (docs/verification-report.md)'
+}
+foreach ($f in $late.Keys) {
+    $mark = if (Test-Path "docs/$f") { '[x]' } else { '[ ]' }
+    $lines += "$mark $($late[$f])"
+}
+# Step 8: check for CHANGELOG.md
+$step8 = if (Test-Path 'CHANGELOG.md') { '[x]' } else { '[ ]' }
+$lines += "$step8 Step 8  Pull request       (CHANGELOG.md)"
 [Console]::Error.WriteLine("SDLC progress:`n" + ($lines -join "`n"))
 exit 0
