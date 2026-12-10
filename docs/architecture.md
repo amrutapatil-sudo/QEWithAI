@@ -193,3 +193,12 @@ sequenceDiagram
 | R-3 | JWT token stored in `localStorage` is readable by any JavaScript on the page, making it vulnerable to XSS attacks | NFR-4 | Medium | Migrate to `httpOnly` cookie storage in a production hardening pass; add Content Security Policy headers; sanitise all user-supplied search inputs |
 | R-4 | No middleware enforces the `Not Found` sentinel convention; individual route handlers may return `null`, `undefined`, or invented defaults instead of the literal string | NFR-6 | Low | Add a shared response-serialisation helper that maps nullish values to `"Not Found"`; cover with unit tests |
 | R-5 | Seed data is loaded at process startup; a corrupted or missing `seed.ts` file crashes the server before the global error handler is registered | NFR-5 | Low | Wrap seed import in a try/catch in `index.ts`; fall back to empty arrays and log a startup warning |
+
+---
+
+## Revision History
+
+| Date | Version | Change | Triggered by |
+|------|---------|--------|--------------|
+| 2026-12-07 | 1.0.0 | Initial architecture document: Overview, Technology Stack, Components, Data Model, API Contract, Error Handling, Technology Decisions | Step 2 architect agent |
+| 2026-12-10 | 1.1.0 | Added Data Flow sequence diagram; added Traceability table mapping FR/NFR requirements and Jira story keys to architecture components; added Risks section (R-1 through R-5) covering performance scan, accessibility, localStorage XSS, Not Found sentinel, and seed startup failure | Step 3 design-reviewer: DRV-03 (R-1), DRV-04 (R-2), DRV-06 (R-3), NFR-6 gap (R-4), NFR-5 failure mode (R-5) |
