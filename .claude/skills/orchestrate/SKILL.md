@@ -18,8 +18,10 @@ routing, evaluation gates, and observability initialisation.
 2. **Generate trace ID:** `run-travel-booking-<YYYYMMDD>[-<seq>]`. Set as `$TRACE_ID`.
    Export to environment if possible: `$env:CLAUDE_TRACE_ID = $TRACE_ID`.
 3. **Verify no open circuit breaker:** Check `docs/traces/pipeline.log` for a recent
-   `CIRCUIT_OPEN` event without a matching `CIRCUIT_CLOSED`. If found, halt and ask the
-   human to run `/reset-pipeline`.
+   `CIRCUIT_OPEN` event without a later `CIRCUIT_HALF_OPEN` or `CIRCUIT_CLOSED`. If found,
+   halt and ask the human to run `/reset-pipeline`. If the latest state is
+   `CIRCUIT_HALF_OPEN`, run exactly one probe step; on success append `CIRCUIT_CLOSED`,
+   on failure the circuit stays open.
 4. **Check Jira access (Step 0 only):** if Step 0 will run, confirm the Atlassian MCP server is
    connected (`/mcp`). If not, ask the human to authenticate, or to skip Step 0 explicitly.
 5. **Read signals backlog:** Scan `docs/traces/pipeline.log` for unhandled SIGNAL lines
@@ -75,7 +77,7 @@ For **Step 5 (parallel)**:
 ## Signal Handling (read before each step)
 
 Before dispatching a step, check `docs/traces/pipeline.log` for:
-- `CIRCUIT_OPEN` → halt; ask human to `/reset-pipeline`
+- `CIRCUIT_OPEN` (not followed by `CIRCUIT_HALF_OPEN`/`CIRCUIT_CLOSED`) → halt; ask human to `/reset-pipeline`
 - `EVAL_BELOW_THRESHOLD` for the current step → trigger WF-05
 - `SECRET_DETECTED` without `SECRET_REDACTED` → trigger WF-06
 - `APPROVAL_REQUIRED` past deadline → trigger WF-09
