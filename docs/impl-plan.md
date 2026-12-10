@@ -1,3 +1,4 @@
+<!-- agent: impl-planner | version: 2026-12-07 | step: 4 | trace: run-travel-booking-20261207 -->
 # Implementation Plan: Travel Booking App
 
 **Version:** 1.0.0  
@@ -7,28 +8,40 @@
 
 ## Task List
 
-| ID | Task | Traces to | Dependencies | Priority |
-|----|------|-----------|--------------|----------|
-| T-01 | Backend: scaffold `src/backend/` with package.json, tsconfig.json | — | — | P0 |
-| T-02 | Backend: shared types (User, Flight, Hotel, SearchQuery) | FR-1 to FR-5 | T-01 | P0 |
-| T-03 | Backend: seed data — 20+ flights, 15+ hotels | FR-2, FR-3, FR-4 | T-02 | P0 |
-| T-04 | Backend: JWT auth middleware | NFR-2 | T-02 | P0 |
-| T-05 | Backend: auth routes (register, login) | FR-1 | T-04 | P0 |
-| T-06 | Backend: flight search route with filter support | FR-2, FR-5 | T-03 | P0 |
-| T-07 | Backend: hotel search route with filter support | FR-3, FR-5 | T-03 | P0 |
-| T-08 | Backend: Express app entry point, CORS, health endpoint | NFR-1 | T-05, T-06, T-07 | P0 |
-| T-09 | Frontend: scaffold `src/frontend/` with package.json, tsconfig, Vite + Tailwind config | — | — | P0 |
-| T-10 | Frontend: shared types + Axios API client | FR-1 to FR-5 | T-09 | P0 |
-| T-11 | Frontend: Header component (nav + auth state) | FR-1 | T-10 | P0 |
-| T-12 | Frontend: Home page with search form (flights/hotels tabs) | FR-2, FR-3 | T-11 | P0 |
-| T-13 | Frontend: FlightCard and HotelCard components | FR-4 | T-10 | P0 |
-| T-14 | Frontend: SortFilter component | FR-5 | T-10 | P1 |
-| T-15 | Frontend: FlightResults page | FR-2, FR-4, FR-5 | T-13, T-14 | P0 |
-| T-16 | Frontend: HotelResults page | FR-3, FR-4, FR-5 | T-13, T-14 | P0 |
-| T-17 | Frontend: Auth page (login/register tabs) | FR-1 | T-11 | P0 |
-| T-18 | Frontend: App routing (React Router) | — | T-12, T-15, T-16, T-17 | P0 |
-| T-19 | Tests: backend auth routes (register, login) | FR-1 | T-05, T-08 | P0 |
-| T-20 | Tests: backend search routes (flights, hotels) | FR-2, FR-3 | T-06, T-07 | P0 |
+| ID | Task | Traces to | Dependencies | Priority | Parallel Group |
+|----|------|-----------|--------------|----------|----------------|
+| T-01 | Backend: scaffold `src/backend/` with package.json, tsconfig.json | — | — | P0 | — |
+| T-02 | Backend: shared types (User, Flight, Hotel, SearchQuery) | FR-1 to FR-5 | T-01 | P0 | — |
+| T-03 | Backend: seed data — 20+ flights, 15+ hotels | FR-2, FR-3, FR-4 | T-02 | P0 | — |
+| T-04 | Backend: JWT auth middleware | NFR-2 | T-02 | P0 | — |
+| T-05 | Backend: auth routes (register, login) | FR-1 | T-04 | P0 | parallel-group-A |
+| T-06 | Backend: flight search route with filter support | FR-2, FR-5 | T-03 | P0 | parallel-group-A |
+| T-07 | Backend: hotel search route with filter support | FR-3, FR-5 | T-03 | P0 | parallel-group-A |
+| T-08 | Backend: Express app entry point, CORS, health endpoint | NFR-1 | T-05, T-06, T-07 | P0 | — |
+| T-09 | Frontend: scaffold `src/frontend/` with package.json, tsconfig, Vite + Tailwind config | — | — | P0 | parallel-group-B |
+| T-10 | Frontend: shared types + Axios API client | FR-1 to FR-5 | T-09 | P0 | — |
+| T-11 | Frontend: Header component (nav + auth state) | FR-1 | T-10 | P0 | — |
+| T-12 | Frontend: Home page with search form (flights/hotels tabs) | FR-2, FR-3 | T-11 | P0 | — |
+| T-13 | Frontend: FlightCard and HotelCard components | FR-4 | T-10 | P0 | parallel-group-C |
+| T-14 | Frontend: SortFilter component | FR-5 | T-10 | P1 | parallel-group-C |
+| T-15 | Frontend: FlightResults page | FR-2, FR-4, FR-5 | T-13, T-14 | P0 | parallel-group-D |
+| T-16 | Frontend: HotelResults page | FR-3, FR-4, FR-5 | T-13, T-14 | P0 | parallel-group-D |
+| T-17 | Frontend: Auth page (login/register tabs) | FR-1 | T-11 | P0 | parallel-group-D |
+| T-18 | Frontend: App routing (React Router) | — | T-12, T-15, T-16, T-17 | P0 | — |
+| T-19 | Tests: backend auth routes (register, login) | FR-1 | T-05, T-08 | P0 | parallel-group-E |
+| T-20 | Tests: backend search routes (flights, hotels) | FR-2, FR-3 | T-06, T-07 | P0 | parallel-group-E |
+
+---
+
+## Parallel Group Summary
+
+| Group | Tasks | Can start when |
+|-------|-------|----------------|
+| parallel-group-A | T-05, T-06, T-07 | T-02 and T-03 complete |
+| parallel-group-B | T-09 | Immediately (no backend dependency) |
+| parallel-group-C | T-13, T-14 | T-10 complete |
+| parallel-group-D | T-15, T-16, T-17 | T-13 and T-14 complete |
+| parallel-group-E | T-19, T-20 | T-08 complete |
 
 ---
 

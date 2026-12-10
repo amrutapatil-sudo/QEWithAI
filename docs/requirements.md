@@ -1,3 +1,4 @@
+<!-- agent: requirements-analyst | version: 2026-12-07 | step: 1 | trace: run-travel-booking-20261207 -->
 # Requirements: Travel Booking App
 
 **Source:** Travel Booking App – PRD (Dec 4, 2026 · Rohan Mukherjee)

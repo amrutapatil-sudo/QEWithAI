@@ -1,3 +1,4 @@
+<!-- agent: jira-story-writer | version: 2026-12-07 | step: 0 | trace: run-travel-booking-20261207 -->
 # Jira Stories: Travel Booking App
 
 **Source:** docs/requirements.md (v1.0.0)

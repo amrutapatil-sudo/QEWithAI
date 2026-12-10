@@ -1,3 +1,4 @@
+<!-- agent: code-reviewer | version: 2026-12-07 | step: 6 | trace: run-travel-booking-20261207 -->
 # Code Review: Travel Booking App (Step 6, fresh re-review)
 
 **Scope:** `src/backend` and `src/frontend` with their tests at current HEAD. `tests/` holds only `.gitkeep`; tests are co-located (`src/backend/tests`, `src/frontend/src/**/*.test.*`).

@@ -1,3 +1,4 @@
+<!-- agent: verifier | version: 2026-12-07 | step: 7 | trace: run-travel-booking-20261207 -->
 # Verification Report: Travel Booking App
 
 **Step:** 7 (verify) · **Trace:** run-travel-booking-20261207 · **Date:** 2026-12-07

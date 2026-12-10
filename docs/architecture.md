@@ -1,3 +1,4 @@
+<!-- agent: architect | version: 2026-12-07 | step: 2 | trace: run-travel-booking-20261207 -->
 # Architecture: Travel Booking App
 
 **Version:** 1.0.0  
