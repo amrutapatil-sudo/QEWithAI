@@ -7,9 +7,15 @@ disable-model-invocation: true
 # Step 6: Review
 
 1. Delegate to the `code-reviewer` subagent to produce `docs/code-review.md`.
-2. Present each FAIL with its proposed fix. Apply fixes (via `/implement` or directly) after
-   user approval, then re-run the review until no High findings remain.
-3. Commit: `docs: add code review` plus any fix commits.
+   **WF-15 (Review Fan-Out):** When running via `/orchestrate`, the orchestrator dispatches
+   three scoped `code-reviewer` instances in parallel (scope = `security`, `tests`, `clarity-dry`).
+   When running this skill directly, the reviewer covers all areas in one pass.
+2. Present each FAIL with its proposed fix.
+3. Apply fixes (via `/implement` or directly) after user approval, then re-run the review.
+   **WF-14 (Fix Loop):** Maximum **2 rounds** of fix + re-review. If High findings remain
+   after 2 rounds, escalate to the human (WF-04) rather than continuing to loop.
+4. Advance to Step 7 only when no High findings remain.
+5. Commit: `docs: add code review` plus any fix commits.
 
 Checklist areas: Correctness, Security, Error Handling, Test Coverage, Code Clarity,
 DRY Principle, Dependency Safety.

@@ -16,7 +16,14 @@ routing, evaluation gates, and observability initialisation.
 1. **Determine current step:** Scan which gate artifacts exist in `docs/` to find the last
    completed step. If `--from <n>` is given, start from step n instead.
 2. **Generate trace ID:** `run-travel-booking-<YYYYMMDD>[-<seq>]`. Set as `$TRACE_ID`.
-   Export to environment if possible: `$env:CLAUDE_TRACE_ID = $TRACE_ID`.
+   Export to the process environment via PowerShell (required for hooks to function):
+   ```powershell
+   [System.Environment]::SetEnvironmentVariable('CLAUDE_TRACE_ID',  $TRACE_ID,       'Process')
+   [System.Environment]::SetEnvironmentVariable('CLAUDE_AGENT_NAME','orchestrator',  'Process')
+   [System.Environment]::SetEnvironmentVariable('CLAUDE_STEP',      '0',             'Process')
+   ```
+   Update `CLAUDE_STEP` and `CLAUDE_AGENT_NAME` before dispatching each subagent (see routing table).
+   Budget state files from previous runs with the same trace ID are cleaned up: `Remove-Item docs/traces/budget-$TRACE_ID-*.txt -ErrorAction SilentlyContinue`.
 3. **Verify no open circuit breaker:** Check `docs/traces/pipeline.log` for a recent
    `CIRCUIT_OPEN` event without a later `CIRCUIT_HALF_OPEN` or `CIRCUIT_CLOSED`. If found,
    halt and ask the human to run `/reset-pipeline`. If the latest state is

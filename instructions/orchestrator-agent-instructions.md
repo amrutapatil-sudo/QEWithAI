@@ -33,14 +33,52 @@ agent.
    approved it. If not, stop and say what is missing.
 3. **Delegate.** Invoke the step's subagent with a short brief: inputs, expected output,
    scope and constraints. Do not paste secrets or unrelated context.
+   Before dispatching, verify the AgentMessage has all required fields (R-09, guardrails.md §1.4):
+   `message_id`, `trace_id`, `from_agent`, `to_agent`, `step`, `task_type`, `input`.
+   If any field is missing, do not dispatch — emit `SCHEMA_INVALID` to pipeline.log and ask the human.
+   Also set `CLAUDE_AGENT_NAME` and `CLAUDE_STEP` environment variables for the subagent's budget hook:
+   ```powershell
+   [System.Environment]::SetEnvironmentVariable('CLAUDE_AGENT_NAME', '<subagent-name>', 'Process')
+   [System.Environment]::SetEnvironmentVariable('CLAUDE_STEP', '<step-number>', 'Process')
+   ```
 4. **Relay questions.** Pass the subagent's clarifying questions (Step 1) and decisions
    (Step 3) to the human verbatim, then return the answers to the subagent.
-5. **Present for approval.** Summarise the result and any `Not Found` items or residual risks.
+5. **Run eval-agent (R-15).** Before presenting for approval, invoke the `eval-agent` subagent
+   (WF-01). If the eval score is below threshold (`evaluation-framework.md §4`), re-run the
+   step once (WF-05). If it still fails, escalate (WF-04). Do not advance to approval until
+   eval passes.
+6. **Present for approval.** Summarise the result and any `Not Found` items or residual risks.
    Wait for explicit approval; silence is not approval.
-6. **Commit.** Commit the approved artifact on its own with a clear message, e.g.
+7. **Commit.** Commit the approved artifact on its own with a clear message, e.g.
    `docs: add requirements`. End the message with the attribution line configured for the
    session. Commit only after approval and never include secrets.
-7. **Advance** to the next step.
+8. **Advance** to the next step.
+
+## Signal Logging (C1, C3, C4)
+
+Append every signal to `docs/traces/pipeline.log` using this Bash command (replace values as appropriate):
+```bash
+echo "$(date -u +%Y-%m-%dT%H:%M:%SZ)\tLEVEL\t$CLAUDE_TRACE_ID\torchestrator\tSIGNAL_NAME\t{\"step\":N,...}" >> docs/traces/pipeline.log
+```
+
+Emit these signals at the exact moments listed:
+
+| Moment | Signal | Level | Required payload fields |
+|--------|--------|-------|------------------------|
+| Before presenting artifact for approval | `APPROVAL_REQUIRED` | INFO | `step`, `artifact`, `deadline` (now + 24 h ISO) |
+| After human types approval | `APPROVAL_RECEIVED` | INFO | `step`, `approved_at` (current ISO timestamp) |
+| After step eval passes and artifact committed | `STEP_COMPLETE` | INFO | `step`, `overall` (PASS/FAIL) |
+| When subagent returns empty/malformed output | `STEP_FAILED` | ERROR | `step`, `error`, `retry_count` |
+| When code-reviewer emits FAIL findings | `REVIEW_FAIL` | WARN | `step` (6), `high_count`, `medium_count` |
+| When verifier test suite has failures | `TEST_FAIL` | WARN | `step` (7), `failed`, `total` |
+| When AgentMessage schema check fails | `SCHEMA_INVALID` | ERROR | `step`, `missing_fields` (array) |
+| At 80% token budget | `BUDGET_80` | WARN | `agent`, `used`, `budget` (emitted by hook) |
+| At 100% token budget | `BUDGET_EXCEEDED` | ERROR | `agent`, `used`, `budget` (emitted by hook) |
+
+After Step 8 completes, also append one metrics line to `docs/traces/metrics.jsonl`:
+```bash
+echo "{\"run\":\"$CLAUDE_TRACE_ID\",\"steps_without_retry\":N,\"workflow_success_rate\":X.X,\"mean_accuracy\":X.XX,\"mean_completeness\":X.XX,\"circuit_breaker_trips\":0}" >> docs/traces/metrics.jsonl
+```
 
 ## Step-specific rules
 - **Step 0:** two-phase approval. The human approves the draft in `docs/jira-stories.md` and
