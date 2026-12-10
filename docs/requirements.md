@@ -1,8 +1,8 @@
-<!-- agent: requirements-analyst | version: 2026-12-07 | step: 1 | trace: run-travel-booking-20261207 -->
+<!-- agent: requirements-analyst | version: 2026-12-10 | step: 1 | trace: run-travel-booking-20261210-3 -->
 # Requirements: Travel Booking App
 
 **Source:** Travel Booking App – PRD (Dec 4, 2026 · Rohan Mukherjee)
-**Version:** 1.1.0
+**Version:** 1.2.0
 
 ---
 
@@ -34,7 +34,7 @@ An MVP travel booking web app where a traveller searches for flights and hotels 
 
 ---
 
-## Story coverage
+## Story Coverage
 
 | Jira key | Story ID | Title | Covered by |
 |----------|----------|-------|------------|
@@ -60,9 +60,9 @@ Every Created story is covered by at least one requirement; none are unmapped.
 | NFR-1 | Performance | Search results return in under 2 s for 95% of requests; pages load in under 3 s on broadband | PRD | QWAC-2 (S-9 is Draft) |
 | NFR-2 | Security | Passwords hashed (bcrypt); HTTPS only in production; inputs validated server-side; JWT for session management | PRD | QWAC-1 (server-side validation of registration; S-2, S-10 are Draft) |
 | NFR-3 | Accessibility | WCAG 2.1 AA for search, results and login screens; keyboard navigation; screen-reader compatible labels | PRD | QWAC-8 |
-| NFR-4 | Security | Secrets (`.env` files, keys, tokens, credentials, password hashes) are excluded from all API responses, UI output, logs and commits | project instructions (CLAUDE.md) | Not Found |
-| NFR-5 | Reliability | API failures, missing files (e.g. seed data) and empty results are handled gracefully: no crash or stack trace is exposed, and the user receives a clear error or guidance message | project instructions (CLAUDE.md) | Not Found |
-| NFR-6 | Reliability | Any data that is missing or cannot be determined is emitted as the literal string `Not Found`, never invented | project instructions (CLAUDE.md) | Not Found |
+| NFR-4 | Security | Secrets (`.env` files, keys, tokens, credentials, password hashes) are excluded from all API responses, UI output, logs and commits | PRD + project instructions (confirmed product requirement 2026-12-10) | Not Found |
+| NFR-5 | Reliability | API failures, missing files (e.g. seed data) and empty results are handled gracefully: no crash or stack trace is exposed, and the user receives a clear error or guidance message | PRD + project instructions (confirmed product requirement 2026-12-10) | Not Found |
+| NFR-6 | Reliability | Any data that is missing or cannot be determined is emitted as the literal string `Not Found`, never invented | PRD + project instructions (confirmed product requirement 2026-12-10) | Not Found |
 
 ---
 
@@ -77,7 +77,13 @@ Every Created story is covered by at least one requirement; none are unmapped.
 
 ## Out of Scope
 
-Payment processing, real-time inventory and pricing, real payment gateway, trip management, admin features, live airline/hotel inventory, loyalty programmes, native mobile apps, car rental, activities, packages.
+- **Payment processing:** real-time inventory and pricing, real payment gateway — not in this release.
+- **Trip management:** My Trips (view and cancel bookings) — deferred post-MVP.
+- **Admin features:** user management, content moderation, reporting — no Admin role in this release.
+- **Notifications (email/SMS):** booking confirmations, price alerts, trip reminders — post-MVP; no booking flow exists in this release.
+- **Reviews and Ratings:** user-submitted hotel or flight reviews and star ratings — post-MVP.
+- **Live inventory:** real airline/hotel inventory feeds and loyalty programmes.
+- **Other platforms and verticals:** native mobile apps, car rental, activities and packages.
 
 ---
 
@@ -86,4 +92,5 @@ Payment processing, real-time inventory and pricing, real payment gateway, trip 
 1. Should flight search support round-trip and multi-city, or one-way only for MVP? *(Assumption: one-way only)*
 2. Which design system or component library beyond Tailwind? *(Assumption: Tailwind only)*
 3. Is Playwright E2E testing in scope for the MVP sprint? *(Assumption: Vitest unit tests only for MVP)*
-4. NFR-4, NFR-5 and NFR-6 originate from the Documentation Sync tool's rules (project instructions, CLAUDE.md), not from the travel booking PRD. Please confirm they apply to the travel app. *(Assumption: they apply, adapted to the travel app)*
+4. ~~NFR-4, NFR-5 and NFR-6 originate from the Documentation Sync tool's rules (project instructions, CLAUDE.md), not from the travel booking PRD. Please confirm they apply to the travel app.~~ **Resolved (2026-12-10):** NFR-4, NFR-5 and NFR-6 are confirmed as product requirements for the travel booking app. Source column updated to "PRD + project instructions". Jira column remains Not Found — no new Jira stories requested.
+5. **Bug (open):** The flight search currently shows all flights when no date match is found (fallback behavior). This contradicts FR-2, which requires an empty result with the "no results" message and a suggestion to change dates. This is unintended behavior and should be corrected so that a date-matched search with zero results returns the empty-result state described in FR-2.
