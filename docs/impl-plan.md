@@ -30,6 +30,10 @@
 | T-18 | Frontend: App routing (React Router) | — | T-12, T-15, T-16, T-17 | P0 | — |
 | T-19 | Tests: backend auth routes (register, login) | FR-1 | T-05, T-08 | P0 | parallel-group-E |
 | T-20 | Tests: backend search routes (flights, hotels) | FR-2, FR-3 | T-06, T-07 | P0 | parallel-group-E |
+| T-21 | Backend + Frontend: accessibility audit and jest-axe tests (NFR-3, QWAC-8) | NFR-3 | T-13, T-14, T-17 | P1 | parallel-group-F |
+| T-22 | Backend: verify no credential fields in any API response (NFR-4) | NFR-4 | T-05, T-06, T-07 | P1 | parallel-group-F |
+| T-23 | Backend: document error middleware and add edge-case tests for malformed JSON, oversized body (NFR-5) | NFR-5 | T-08 | P1 | parallel-group-F |
+| T-24 | Backend + Frontend: Not Found sentinel tests for all empty-result paths (NFR-6) | NFR-6 | T-06, T-07 | P1 | parallel-group-F |
 
 ---
 
@@ -42,6 +46,7 @@
 | parallel-group-C | T-13, T-14 | T-10 complete |
 | parallel-group-D | T-15, T-16, T-17 | T-13 and T-14 complete |
 | parallel-group-E | T-19, T-20 | T-08 complete |
+| parallel-group-F | T-21, T-22, T-23, T-24 | T-08 and T-18 complete (all backend routes and app routing done) |
 
 ---
 
@@ -70,3 +75,7 @@ T-09 → T-10 → T-12 → T-15/T-16 → T-18 (frontend ready)
 - [ ] Login/register flow works; JWT stored in localStorage; header updates
 - [ ] All Vitest tests pass: `npm test` green in both `src/backend/` and `src/frontend/`
 - [ ] No TypeScript errors: `npm run build` clean in both packages
+- [ ] NFR-3: jest-axe passes on all search and results pages (accessibility audit)
+- [ ] NFR-4: no test returns password hash, JWT secret, or internal credential fields in any API response
+- [ ] NFR-5: malformed JSON returns 400, oversized body returns 413, unhandled errors return 500 without stack traces
+- [ ] NFR-6: empty search results return `{ flights: [] }` or `{ hotels: [] }` (not 404); unknown routes return `{ error: 'Not Found' }` (not 500)

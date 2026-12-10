@@ -38,7 +38,7 @@ Status as of 2026-12-07: Steps 0 to 7 are done and Step 8 (pull request) is wait
 | FR-5 | Sort and filter results | QWAC-6, QWAC-7 |
 
 ### Non-functional requirements
-- **NFR-1 Performance:** Search returns in under 2 s for 95% of requests, and pages load in under 3 s.
+- **NFR-1 Performance:** Search returns in under 2s for 95% of requests, and pages load in under 3s.
 - **NFR-2 Security:** Hashed passwords, HTTPS in production, server-side input validation, and JWT sessions.
 - **NFR-3 Accessibility:** WCAG 2.1 AA, keyboard navigation, and screen-reader labels (QWAC-8).
 - **NFR-4 Secrets:** Secrets and password hashes never appear in responses, logs, UI or commits.

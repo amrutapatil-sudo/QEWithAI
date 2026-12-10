@@ -1,5 +1,10 @@
 # Technology Stack & Implementation Guidelines
 
+> ⚠️ **Travel Booking App stack override — read §2a BEFORE writing any frontend code.**
+> The default UI pattern (Vanilla HTML/CSS/JS, no frameworks) is overridden for this project.
+> The actual stack is React 18 + Vite + Tailwind CSS + React Router + TanStack Query (TypeScript).
+> See §2a Approved Exceptions below for the full override table.
+
 > **AGENT INSTRUCTION:** This file is the **Single Source of Truth (SSOT)** for all default implementation stack decisions in this repository. The Orchestrator Agent and any sub-agents must strictly adhere to these specifications during code generation, refactoring, and architectural planning, unless explicitly overridden by a user prompt for a specific task.
 
 ## 1. Core Stack Overview
