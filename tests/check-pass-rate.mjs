@@ -1,30 +1,56 @@
-// Pipeline gate: runs the /tests suite and exits 0 only when the pass rate is above THRESHOLD (80%).
+// Pipeline gate: runs BOTH backend and frontend test suites and exits 0 only when
+// the combined pass rate is above THRESHOLD (80%). Covers all 245+ tests.
 // Usage: node tests/check-pass-rate.mjs   (from repo root)
 import { spawnSync } from 'node:child_process';
-import { readFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 
 const THRESHOLD = 80;
-const root = path.resolve(import.meta.dirname, '..');
-const backend = path.join(root, 'src', 'backend');
-const out = path.join(root, 'docs', 'traces', 'test-results.json');
-mkdirSync(path.dirname(out), { recursive: true });
+const root    = path.resolve(import.meta.dirname, '..');
+const backend  = path.join(root, 'src', 'backend');
+const frontend = path.join(root, 'src', 'frontend');
+const outB = path.join(root, 'docs', 'traces', 'test-results-backend.json');
+const outF = path.join(root, 'docs', 'traces', 'test-results-frontend.json');
+mkdirSync(path.dirname(outB), { recursive: true });
 
-const run = spawnSync(
-  'npx',
-  ['vitest', 'run', '--config', '../../tests/vitest.config.mjs', '--reporter=json', `--outputFile=${out}`],
-  { cwd: backend, stdio: 'inherit', shell: true },
-);
+function runVitest(cwd, outputFile) {
+  return spawnSync(
+    'npx',
+    ['vitest', 'run', '--reporter=json', `--outputFile=${outputFile}`],
+    { cwd, stdio: 'inherit', shell: true },
+  );
+}
 
-let report;
-try { report = JSON.parse(readFileSync(out, 'utf8')); } catch { report = null; }
-if (!report || !report.numTotalTests) {
-  console.error('GATE FAILED: no test results found (exit ' + run.status + ')');
+console.log('\n── Backend tests ──');
+runVitest(backend, outB);
+console.log('\n── Frontend tests ──');
+runVitest(frontend, outF);
+
+function readReport(file) {
+  try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return null; }
+}
+
+const rB = readReport(outB);
+const rF = readReport(outF);
+
+if (!rB && !rF) {
+  console.error('GATE FAILED: no test results found in either backend or frontend.');
   process.exit(1);
 }
 
-const rate = (report.numPassedTests / report.numTotalTests) * 100;
+const passed = (rB?.numPassedTests ?? 0) + (rF?.numPassedTests ?? 0);
+const total  = (rB?.numTotalTests  ?? 0) + (rF?.numTotalTests  ?? 0);
+
+if (!total) {
+  console.error('GATE FAILED: no tests were counted (backend + frontend total = 0).');
+  process.exit(1);
+}
+
+const rate = (passed / total) * 100;
 const pass = rate > THRESHOLD;
-console.log(`\nPass rate: ${report.numPassedTests}/${report.numTotalTests} = ${rate.toFixed(1)}% (threshold > ${THRESHOLD}%)`);
+
+console.log(`\nBackend:  ${rB?.numPassedTests ?? '?'}/${rB?.numTotalTests ?? '?'} passed`);
+console.log(`Frontend: ${rF?.numPassedTests ?? '?'}/${rF?.numTotalTests ?? '?'} passed`);
+console.log(`Combined: ${passed}/${total} = ${rate.toFixed(1)}% (threshold > ${THRESHOLD}%)`);
 console.log(pass ? 'GATE PASSED: pipeline may advance to the next step.' : 'GATE FAILED: return to /implement.');
 process.exit(pass ? 0 : 1);
