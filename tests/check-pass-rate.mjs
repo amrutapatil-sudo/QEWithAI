@@ -2,7 +2,7 @@
 // the combined pass rate is above THRESHOLD (80%). Covers all 245+ tests.
 // Usage: node tests/check-pass-rate.mjs   (from repo root)
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 
 const THRESHOLD = 80;
