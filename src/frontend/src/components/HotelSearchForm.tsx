@@ -1,15 +1,22 @@
-import { FormEvent } from 'react';
+import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { isoDateFromToday } from '../utils/dates';
+import { isoDateFromToday, isoDateAfter } from '../utils/dates';
 import FormField, { INPUT_CLASS, PRIMARY_BUTTON_CLASS } from './FormField';
 
 const GUEST_OPTIONS = [1, 2, 3, 4];
+const CHECKOUT_HINT_ID = 'checkout-hint';
+const CHECKOUT_HINT = 'Check-out must be after check-in.';
 
 export default function HotelSearchForm() {
   const navigate = useNavigate();
+  const [checkin, setCheckin] = useState(isoDateFromToday(7));
+  const [checkout, setCheckout] = useState(isoDateFromToday(14));
+  // ISO dates compare correctly as strings; empty values are left to `required`.
+  const checkoutInvalid = Boolean(checkin && checkout && checkout <= checkin);
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (checkoutInvalid) return;
     const form = new FormData(e.currentTarget);
     const params = new URLSearchParams({
       city: form.get('city') as string,
@@ -38,7 +45,8 @@ export default function HotelSearchForm() {
             id="checkin"
             name="checkin"
             type="date"
-            defaultValue={isoDateFromToday(7)}
+            value={checkin}
+            onChange={(e) => setCheckin(e.target.value)}
             min={isoDateFromToday()}
             required
             className={INPUT_CLASS}
@@ -49,11 +57,17 @@ export default function HotelSearchForm() {
             id="checkout"
             name="checkout"
             type="date"
-            defaultValue={isoDateFromToday(14)}
-            min={isoDateFromToday()}
+            value={checkout}
+            onChange={(e) => setCheckout(e.target.value)}
+            min={isoDateAfter(checkin, 1) || isoDateFromToday()}
+            aria-invalid={checkoutInvalid}
+            aria-describedby={CHECKOUT_HINT_ID}
             required
             className={INPUT_CLASS}
           />
+          <p id={CHECKOUT_HINT_ID} aria-live="polite" className="text-xs text-red-600 mt-1">
+            {checkoutInvalid ? CHECKOUT_HINT : ''}
+          </p>
         </FormField>
         <FormField label="Guests" htmlFor="guests">
           <select id="guests" name="guests" defaultValue="1" className={INPUT_CLASS}>
