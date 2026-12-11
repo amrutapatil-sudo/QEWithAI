@@ -1,9 +1,18 @@
-<!-- agent: design-reviewer | version: 2026-12-10 | step: 3 | trace: run-travel-booking-20261207 -->
+<!-- agent: design-reviewer | version: 2026-12-11 | step: 3 | trace: run-travel-booking-20261211 -->
 # Design Review: Travel Booking App
 
-**Version:** 1.1.0
+**Version:** 1.3.0
 **Reviewer:** design-reviewer
-**Traces to:** docs/architecture.md, docs/requirements.md
+**Traces to:** docs/architecture.md (v1.4.0), docs/requirements.md (v1.3.0)
+**Verification basis:** file listing of `src/` plus reads of `app.ts`, `index.ts`, `dev.ts`, `config.ts`, `routes/{auth,flights,hotels}.ts`, `middleware/{auth,errorHandler,rateLimit}.ts`, `services/{flightSearch,hotelSearch}.ts`, `utils/params.ts`, `auth/session.ts`. Files not read are marked Not Found / not verified (e.g. `utils/validation.ts`, `asyncHandler.ts`, `data/seed.ts`, frontend components).
+
+## Revision History
+
+| Version | Date | Change |
+|---------|------|--------|
+| 1.3.0 | 2026-12-11 | Recorded human decisions (DRV-06, DRV-07, DRV-10, OQ-6, OQ-7, residual risks). Fixed eval gaps: removed non-existent seed-load guard (R-5, DRV-20); widened verification basis. Reading `services/flightSearch.ts` showed the FR-2 date fallback is still present, so DRV-22 corrected and raised to Med. |
+| 1.2.0 | 2026-12-11 | Re-run against architecture 1.2.0 and requirements 1.3.0. Added DRV-07 to DRV-19 (including the six Step 2 eval items), full FR/NFR/OQ coverage check, updated dispositions for DRV-01/DRV-04 after checking `src/`. |
+| 1.1.0 | 2026-12-10 | Added Requirement Coverage Check, DRV-06 (localStorage JWT), Residual Risks. |
 
 ---
 
@@ -11,112 +20,133 @@
 
 | ID | Severity | Area | Finding | Recommendation |
 |----|----------|------|---------|----------------|
-| DRV-01 | Low | Security | JWT secret falls back to a hardcoded dev string if `JWT_SECRET` env var is absent | Acceptable for MVP; add startup guard that exits if `JWT_SECRET` unset in production |
-| DRV-02 | Low | Data | In-memory user store (Map) resets on server restart | Acceptable for MVP; document clearly; Prisma/PostgreSQL upgrade path noted in architecture.md |
-| DRV-03 | Low | Performance | Flight search is an O(n) scan of the seed array | Acceptable for 20-50 seed records; index by origin+destination if data grows |
-| DRV-04 | Info | Accessibility | Tailwind defaults may not meet WCAG 2.1 AA colour contrast on some components | Verify with an a11y linter (axe-core) before demo; use `text-gray-900` on light backgrounds |
-| DRV-05 | Info | Routing | Search params held in URL enables shareable result links — good UX decision | No action needed; already implemented via React Router `useSearchParams` |
-| DRV-06 | Medium | Security | JWT token stored in localStorage is accessible to any JavaScript on the page, making it vulnerable to XSS exfiltration. architecture.md diagram explicitly shows this design (`A -->|stores token| E[localStorage]`). | Switch to HttpOnly cookies for the JWT, or use in-memory token storage with a refresh token in a cookie. For the MVP, add a comment in the codebase marking this as a known risk and add it to the Risks section of architecture.md. |
+| DRV-01 | Low | Security | JWT secret hardcoded fallback. Verified in `config.ts`: dev default is used only when `NODE_ENV=development`; otherwise startup/sign throws. Concern is largely mitigated in code. | Keep; confirm `NODE_ENV` is set explicitly in deployment |
+| DRV-02 | Low | Data | In-memory user Map resets on restart | Acceptable for MVP; document |
+| DRV-03 | Low | Performance | Linear scan of a small seed set (37 entries at review time) | Acceptable; add NFR-1 timing test |
+| DRV-04 | Low | Accessibility | Tailwind defaults may fail WCAG contrast. `a11y.test.tsx` exists in frontend (content not verified) | Run axe-core before release; confirm what `a11y.test.tsx` covers |
+| DRV-05 | Info | Routing | URL-driven search params | None |
+| DRV-06 | Med | Security | JWT and user stored in localStorage (`auth/session.ts` verified) | HttpOnly cookie plus CSP in hardening pass |
+| DRV-07 | Med | Requirements coverage | NFR-6 relies on `lib/respond.ts`, which does not exist in `src/`; no code maps missing fields to `Not Found` (the only `Not Found` found is the 404 body) | Implement helper and tests in the impl plan, or the human accepts NFR-6 as convention-only |
+| DRV-08 | Med | Coupling / consistency | D-4 says one shared validator, but registration/login validation is inline in `routes/auth.ts`, and errors are a single `{error}` string, not the "field-level errors" architecture 1.2.0 promised | Document actual behaviour (done); extract auth validation into `utils/validation.ts` in impl plan; field-level errors deferred |
+| DRV-09 | Low | Scope | `/api/health` (and `/api/flights/airports`) are not in requirements | Keep as operational endpoints; record as untraced |
+| DRV-10 | Med | Process | `src/` already contains implementation, backend and frontend tests, predating this review, contrary to CLAUDE.md ("no production code before design-review and impl-plan"). Architecture was describing planned work for already-existing code | Human decision: treat Step 5 as gap-closing against existing code; impl-plan must start from a diff of code vs design |
+| DRV-11 | Low | Security | Register returns 409 for existing email (account enumeration). FR-1 requires generic wording only for login | Accept for MVP; note as risk |
+| DRV-12 | Low | Security | JWT lifetime 7 days, no revocation or refresh | Accept for MVP; revisit with DRV-06 |
+| DRV-13 | Low | Deployment | CORS allow-list is hardcoded to localhost origins (`app.ts`); production origin Not Found | Make origins configurable at deployment design |
+| DRV-14 | Low | Scalability | Rate limiter is in-memory, keyed on `req.ip`; no trust-proxy setting seen, so behind a proxy all clients may share one key | Set trust proxy at deployment; single-instance only |
+| DRV-15 | Low | Requirements traceability | D-1 states "20-50 records", not in requirements (Step 2 eval item 1) | Remove figure (done) |
+| DRV-16 | Low | Scope | `SearchQuery` entity required by no FR; absent from `types.ts` (item 3) | Remove (done) |
+| DRV-17 | Med | Design accuracy | Error table cited a "protected route" not in the API contract; architecture also claimed optional JWT middleware on search, but `verifyToken` rejects missing tokens and search routes do not use it (item 4) | Reword; state search is unauthenticated (done) |
+| DRV-18 | Med | Design accuracy | "Existing" labels were unverified; `lib/validate.ts` does not exist; real structure has `services/`, `utils/`, `config.ts`, `rateLimit.ts`, forms components (item 5) | Re-verify against `src/` (done) |
+| DRV-19 | Low | Traceability | Resolved OQ-4 had no row in the OQ mapping (item 6) | Add row (done) |
+| DRV-20 | Low | Failure mode | R-5 / "seed-load guard in `index.ts`": `index.ts` read (15 lines: `assertConfig`, port, `listen`); there is no seed-load guard, and `app.ts` has no seed handling. The claimed guard and "empty dataset fallback" do not exist | Mitigation claim removed from R-5 and Error Handling. A static-import failure would crash at module load; accepted as low risk for a static fixture. Optional impl-plan task if the human wants a guard |
+| DRV-21 | Low | Testability | NFR-1 page-load (3 s) has no automated test; NFR-1 2 s timing test not verified present | Add handler timing test; page load stays manual |
+| DRV-22 | Med | Requirements / design accuracy | FR-2 fallback bug (OQ-5) is NOT fixed: `services/flightSearch.ts` keeps all dates when no flight matches `departureDate` ("otherwise all dates are kept"), so the route's empty-result branch is unreachable for date misses. Earlier "appears fixed" was wrong (route read only). Regression test existence Not Found | Impl plan: remove fallback in `searchFlights`, add zero-result date test. Requirements owner may update OQ-5 (not edited here) |
 
 ---
 
 ## Decisions
 
-### Finding Dispositions
+Human confirmation is required where marked "Human".
 
 | Finding | Decision | Reason |
 |---------|----------|--------|
-| DRV-01 | Deferred | Hardcoded JWT fallback is acceptable for the MVP demo environment. A startup guard that exits the process when `JWT_SECRET` is unset will be added before the first production deployment. |
-| DRV-02 | Deferred | In-memory user store is intentional for the MVP to eliminate DB setup overhead. The PostgreSQL + Prisma upgrade path is documented in architecture.md Technology Decisions. |
-| DRV-03 | Deferred | O(n) scan over 20-50 seed records is well within the NFR-1 2 s target. Indexed PostgreSQL queries via Prisma will replace seed arrays in the next iteration. |
-| DRV-04 | Deferred | axe-core audit is required before the first production release. Tailwind utility classes can be patched to meet WCAG 2.1 AA contrast with targeted changes; documented in architecture.md Risks (R-2). |
-| DRV-05 | Accepted — no action | URL-driven search params are a deliberate good-UX decision; no architecture or code change required. |
-| DRV-06 | Deferred | localStorage JWT storage is a known XSS risk present in the architecture diagram. For MVP it is acceptable; the risk is documented in architecture.md Risks (R-3). A production hardening pass will migrate to HttpOnly cookies. |
+| DRV-01 | Accepted - no change | Code already guards; residual operational check only |
+| DRV-02 | Deferred | Intentional MVP trade-off (D-1) |
+| DRV-03 | Deferred | Small dataset; timing test tracked via DRV-21 |
+| DRV-04 | Deferred | Audit before release; tracked R-2 |
+| DRV-05 | Accepted - no action | Good decision |
+| DRV-06 | Deferred (Human, 2026-12-11) | Human deferred the JWT storage fix; accepted as residual risk R-3 |
+| DRV-07 | Accepted (Human, 2026-12-11) | Human decided to implement the NFR-6 `Not Found` mapping (`lib/respond.ts`) in Step 5; risk R-11 tracks until done |
+| DRV-08 | Accepted | Architecture corrected; extraction deferred to impl plan; risk R-12 |
+| DRV-09 | Accepted | Documented in architecture as untraced operational endpoints |
+| DRV-10 | Accepted (Human, 2026-12-11) | Existing `src/` is the baseline; Step 5 and impl-plan cover only the delta (code vs design); risk R-13 |
+| DRV-11 | Deferred | Standard registration trade-off; R-14 |
+| DRV-12 | Deferred | MVP; R-15 |
+| DRV-13 | Deferred | Needs deployment target (Not Found); R-16 |
+| DRV-14 | Deferred | Needs deployment topology; R-16 |
+| DRV-15 | Accepted | Removed from D-1 |
+| DRV-16 | Accepted | Entity removed |
+| DRV-17 | Accepted | Wording and diagram corrected |
+| DRV-18 | Accepted | Component table rebuilt from `src/` |
+| DRV-19 | Accepted | Row added |
+| DRV-20 | Accepted | `index.ts` read; guard does not exist; architecture claim removed (R-5, Error Handling) |
+| DRV-21 | Deferred | Impl plan task |
+| DRV-22 | Accepted | Architecture corrected to state the fallback persists in the service; fix is an impl-plan delta task. Requirements owner action on OQ-5 text remains; reviewer does not edit requirements.md |
 
-### Architectural Decisions
-
-| ID | Decision | Rationale |
-|----|----------|-----------|
-| AD-01 | Use in-memory data, not PostgreSQL, for MVP | Eliminates DB setup friction; seed data is realistic enough for demo |
-| AD-02 | Vite dev-proxy for API calls | No CORS headers needed in dev; frontend and backend run on separate ports |
-| AD-03 | Optional auth on search routes | Logged-out search is explicitly supported per PRD §3; auth required only for future booking |
-| AD-04 | One-way flights only for MVP | Open question in requirements.md resolved: round-trip deferred to avoid additional UI complexity |
-| AD-05 | TanStack Query for data fetching | Handles loading/error states, deduplication, and background refresh without boilerplate |
+Architectural decisions D-1 to D-9 in architecture.md are retained. D-4 and D-5 are only partly realised in code (DRV-07, DRV-08).
 
 ---
 
 ## Requirement Coverage Check
 
-### Functional and Non-Functional Requirements
+### Functional and non-functional requirements
 
-| Req ID | Description | Architecture Component(s) | Covered? |
-|--------|-------------|--------------------------|----------|
-| FR-1 | Register and log in with email and password | `routes/auth.ts`, `middleware/auth.ts`, `Auth.tsx`, JWT + bcrypt | Yes |
-| FR-2 | Search flights by origin, destination, dates and passenger count | `routes/flights.ts`, `Home.tsx`, `FlightResults.tsx`, `data/seed.ts` | Yes |
-| FR-3 | Search hotels by city, check-in/out dates and guests | `routes/hotels.ts`, `Home.tsx`, `HotelResults.tsx`, `data/seed.ts` | Yes |
-| FR-4 | Results list shows price, times/rating and key details | `FlightCard.tsx`, `HotelCard.tsx`, `FlightResults.tsx`, `HotelResults.tsx` | Yes |
-| FR-5 | Sort by price/duration/rating; filter by price range, stops, amenities | `SortFilter.tsx`, `FlightResults.tsx`, `HotelResults.tsx`, `routes/flights.ts`, `routes/hotels.ts` | Yes |
-| NFR-1 | Search results under 2 s; pages load under 3 s | `data/seed.ts` (O(n) scan acceptable for MVP); `api/index.ts` (TanStack Query caching); no dedicated performance monitor | Partial — no perf monitoring component; risk tracked as DRV-03 and architecture.md R-1 |
-| NFR-2 | Passwords hashed (bcrypt); HTTPS only; inputs validated server-side; JWT for sessions | `routes/auth.ts` (bcrypt), `middleware/auth.ts` (JWT), `index.ts` (server-side validation middleware) | Yes |
-| NFR-3 | WCAG 2.1 AA; keyboard navigation; screen-reader labels | Not Found — no dedicated a11y component; addressed via semantic HTML in all page/component files and planned axe-core audit | Partial — axe-core audit required before production; risk tracked as DRV-04 and architecture.md R-2 |
-| NFR-4 | Secrets excluded from API responses, UI output, logs and commits | Not Found — no dedicated secrets-filter component; addressed via explicit field omission in route handlers and `block-secrets.ps1` / `scan-written-secrets.ps1` pipeline hooks | Partial — no middleware enforces this uniformly across all routes |
-| NFR-5 | API failures and empty results handled gracefully; no crash or stack trace exposed | `index.ts` (global error handler), all route handlers (try/catch with empty-array fallback) | Yes |
-| NFR-6 | Missing data emitted as literal `Not Found`, never invented | Not Found — no dedicated component; enforced by convention across route handlers | Partial — no shared response-serialisation helper; risk tracked as architecture.md R-4 |
+| Req | Component(s) | Covered? | Note |
+|-----|--------------|----------|------|
+| FR-1 | `routes/auth.ts`, `middleware/auth.ts`, `rateLimit.ts`, `Auth.tsx`, `auth/session.ts` | Yes | Generic 401 verified in code; validation inline (DRV-08) |
+| FR-2 | `routes/flights.ts`, `services/flightSearch.ts`, `FlightSearchForm.tsx`, `FlightResults.tsx` | Partial | Route returns empty message, but `searchFlights` still falls back to all dates (DRV-22); 2 s untested (DRV-21) |
+| FR-3 | `routes/hotels.ts`, `services/hotelSearch.ts`, `HotelSearchForm.tsx`, `HotelResults.tsx` | Yes | Empty city 200, invalid dates 400 verified |
+| FR-4 | `FlightCard.tsx`, `HotelCard.tsx` | Yes | Field rendering not read; Not Found (verified) |
+| FR-5 | `SortFilter.tsx`, services, routes | Yes | Server params verified for flights and hotels; amenity all-match logic not read |
+| NFR-1 | routes, seed, TanStack Query | Partial | No timing test confirmed (DRV-21) |
+| NFR-2 | `routes/auth.ts` (bcrypt), `middleware/auth.ts`, validation; HTTPS deployment-level | Partial | HTTPS mechanism Not Found (R-10) |
+| NFR-3 | page and component files; axe-core audit | Partial | Audit pending (DRV-04) |
+| NFR-4 | auth response allow-list (verified), `middleware/errorHandler.ts` (logs message only), hooks | Yes | |
+| NFR-5 | `middleware/errorHandler.ts` (verified: 400/413/generic 500, no stack), `asyncHandler.ts`, results pages | Yes | No seed guard exists (DRV-20); `index.ts` fails fast on bad config only |
+| NFR-6 | `lib/respond.ts` (planned; human decided to implement in Step 5) | Partial | Not yet implemented (DRV-07) |
 
-### Jira Story Coverage
+### Jira stories
 
-| Jira Key | Story | Requirement(s) | Architecture Component(s) | Covered? |
-|----------|-------|----------------|--------------------------|----------|
-| QWAC-1 | Register an account with email and password | FR-1, NFR-2 | `routes/auth.ts`, `middleware/auth.ts`, `Auth.tsx` | Yes |
-| QWAC-2 | Search flights by origin, destination, dates and passengers | FR-2, NFR-1 | `routes/flights.ts`, `Home.tsx`, `FlightResults.tsx`, `data/seed.ts` | Yes |
-| QWAC-3 | Search hotels by city, dates and guests | FR-3 | `routes/hotels.ts`, `Home.tsx`, `HotelResults.tsx`, `data/seed.ts` | Yes |
-| QWAC-4 | View key details in flight results | FR-4 | `FlightCard.tsx`, `FlightResults.tsx` | Yes |
-| QWAC-5 | View key details in hotel results | FR-4 | `HotelCard.tsx`, `HotelResults.tsx` | Yes |
-| QWAC-6 | Sort and filter flight results | FR-5 | `SortFilter.tsx`, `routes/flights.ts`, `FlightResults.tsx` | Yes |
-| QWAC-7 | Sort and filter hotel results | FR-5 | `SortFilter.tsx`, `routes/hotels.ts`, `HotelResults.tsx` | Yes |
-| QWAC-8 | Make search, results and login accessible (WCAG 2.1 AA) | NFR-3 | Not Found — no dedicated a11y component; semantic HTML + axe-core audit required | Partial — no dedicated accessibility component; gap tracked as DRV-04 |
+| Key | Story | Requirement | Component(s) | Covered? |
+|-----|-------|-------------|--------------|----------|
+| QWAC-1 | Register | FR-1, NFR-2 | `routes/auth.ts`, `Auth.tsx` | Yes |
+| QWAC-2 | Search flights | FR-2, NFR-1 | `routes/flights.ts`, `FlightSearchForm.tsx`, `FlightResults.tsx` | Yes |
+| QWAC-3 | Search hotels | FR-3 | `routes/hotels.ts`, `HotelSearchForm.tsx`, `HotelResults.tsx` | Yes |
+| QWAC-4 | Flight result details | FR-4 | `FlightCard.tsx` | Yes |
+| QWAC-5 | Hotel result details | FR-4 | `HotelCard.tsx` | Yes |
+| QWAC-6 | Sort/filter flights | FR-5 | `SortFilter.tsx`, `routes/flights.ts` | Yes |
+| QWAC-7 | Sort/filter hotels | FR-5 | `SortFilter.tsx`, `routes/hotels.ts` | Yes |
+| QWAC-8 | Accessibility | NFR-3 | Semantic HTML in all UI files; axe-core | Partial (audit pending) |
 
-No Created story is entirely without a covering architecture component. QWAC-8 (NFR-3) is partially covered via convention and semantic HTML; the gap is tracked as DRV-04.
+No Created story lacks an architecture component. Draft stories S-2, S-9, S-10 have no Jira key; covered by FR-1/NFR-2, NFR-1, NFR-2 components respectively.
+
+### Open questions
+
+| Item | Architecture handling | Assessment |
+|------|----------------------|------------|
+| OQ-1 | Assumed one-way; `routes/flights.ts` takes a single `departure_date` | Consistent |
+| OQ-2 | Tailwind only | Consistent |
+| OQ-3 | Vitest only, no E2E | Consistent |
+| OQ-4 | Resolved; mapped (added 1.3.0) | Consistent |
+| OQ-5 | Fix designed; NOT implemented in `services/flightSearch.ts` (DRV-22) | Gap; impl-plan task |
+| OQ-6 | Server 400 authoritative; client check-out hint | Human confirmed default 2026-12-11 |
+| OQ-7 | Drafts S-2, S-9, S-10 stay uncreated in Jira; `Not Found` | Human confirmed 2026-12-11 |
+| OQ-8 | PRD PDF unverified | Open; R-9 |
 
 ---
 
 ## Residual Risks
 
-The following risks are explicitly noted per the design-reviewer rule that no approval is silent.
+1. Implementation predates review (DRV-10); design and code may diverge in unread files (`utils/validation.ts`, `asyncHandler.ts`, seed, frontend not read).
+2. NFR-6 has no enforcing component until Step 5 delivers `lib/respond.ts` (DRV-07).
+2a. FR-2 date fallback still present in `searchFlights` (DRV-22) until fixed in Step 5.
+3. JWT in localStorage, 7-day lifetime, no revocation (DRV-06, DRV-12).
+4. Accessibility and NFR-1 timing unverified (DRV-04, DRV-21); page-load measurement method Not Found.
+5. Deployment unknowns: HTTPS mechanism, CORS origins, proxy and rate limiting (DRV-13, DRV-14, R-10).
+6. In-memory users and rate-limit state are lost on restart and not shared across instances.
+7. Requirements not verified against PRD PDF (OQ-8).
+8. No seed-load guard exists (DRV-20); a seed import failure would crash at load. Low risk (static fixture).
 
-1. **Testability:** The in-memory seed data makes unit testing straightforward — no database setup is required and fixtures are deterministic. Integration testing requires a running Express instance. The in-memory user Map must be reset between test runs to prevent state leakage; this is not enforced by any test helper at present.
+## Approval
 
-2. **Component coupling:** `middleware/auth.ts` is shared across all protected routes via a single Express middleware chain. A regression in JWT verification breaks every authenticated endpoint simultaneously. There is no per-route fallback or circuit-breaker; a faulty middleware deploy is a full-service outage.
+Human decisions, given by the human on 2026-12-11 (recorded by design-reviewer on the orchestrator's relay of the human's decisions):
 
-3. **Failure modes:** `data/seed.ts` is imported (and executed) at process startup in `index.ts`, before the global error handler is registered. If the seed module throws — for example due to a corrupted file or a syntax error introduced during a future schema change — Node.js emits an unhandled rejection and the process exits with no graceful degradation message to the caller.
+- DRV-07: implement the NFR-6 `Not Found` mapping (`lib/respond.ts`) in Step 5 - Accepted.
+- DRV-10: keep existing `src/` as baseline; Step 5 and impl-plan cover only the delta - Accepted.
+- DRV-06: defer the JWT storage fix; accepted as residual risk.
+- OQ-6: take the default (client-side check-out hint; server 400 authoritative).
+- OQ-7: leave Draft stories S-2, S-9, S-10 uncreated in Jira.
+- Residual risks listed above are accepted by the human.
 
-4. **CORS:** In development the Vite dev-proxy forwards frontend requests to Express so no CORS headers are needed. The Express app does not configure a CORS policy. If the same build is deployed to a production host (e.g. Railway) with the frontend on a different origin (e.g. Vercel), the browser will block cross-origin requests entirely or, if a permissive CORS library is added without origin restriction, accept requests from any origin. Production deployment must set `Access-Control-Allow-Origin` to the specific deployed frontend origin.
-
----
-
-## Revision History
-
-| Finding | Decision | Architecture change |
-|---------|----------|-------------------|
-| DRV-01 (JWT hardcoded fallback) | Deferred to post-MVP | No structural change to architecture.md. Mitigation is implied by the startup-guard recommendation in this review; no Risks entry added since the concern is operational, not architectural. |
-| DRV-02 (In-memory user store) | Deferred to post-MVP | No change to architecture.md. The PostgreSQL/Prisma upgrade path was already documented in the Technology Decisions section before this review. |
-| DRV-03 (O(n) flight scan) | Deferred | Risk documented in architecture.md Risks section as R-1 (added in prior architecture revision 1.1.0). |
-| DRV-04 (Tailwind WCAG contrast) | Deferred | Risk documented in architecture.md Risks section as R-2 (added in prior architecture revision 1.1.0). |
-| DRV-05 (URL search params) | Accepted — no action | No architecture change required. |
-| DRV-06 (localStorage JWT XSS) | New finding — deferred to production hardening pass | Risk is documented in architecture.md Risks section as R-3 (added in prior architecture revision 1.1.0). No structural architecture change is made for MVP. A `## Revision History` section is being added to architecture.md in this review pass to satisfy the design-reviewer traceability requirement. |
-
----
-
-## Architecture Approval
-
-Architecture is approved for implementation. No blocking issues were identified. The following must be addressed before production deployment:
-
-- **DRV-01** — add a startup guard that exits when `JWT_SECRET` is not set in a non-dev environment.
-- **DRV-02** — replace the in-memory user Map with PostgreSQL + Prisma.
-- **DRV-06** — migrate JWT token storage from localStorage to HttpOnly cookies and add a Content Security Policy header.
-
-The following must be completed before the first public release:
-
-- **DRV-04 / QWAC-8** — run an axe-core accessibility audit and patch any WCAG 2.1 AA failures.
-
-Residual risks listed above are accepted for the MVP phase.
+No High findings. Note for Step 4: DRV-22 (Med) was newly corrected in this version and is not yet a human-decided item; it is carried into the impl-plan delta as a defect against FR-2. Human approval of version 1.3.0 as a whole (including DRV-22 and the DRV-20 correction) is not recorded here.
