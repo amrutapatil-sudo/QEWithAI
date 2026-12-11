@@ -32,25 +32,20 @@ const includesIgnoreCase = (haystack: string, needle: string): boolean =>
   haystack.toLowerCase().includes(needle.toLowerCase());
 
 /**
- * Flights on the route with enough seats, ordered by `sort` (default cheapest first) and narrowed by `stops`. If any match the
- * departure date, only those are returned; otherwise all dates are kept.
+ * Flights on the route with enough seats, ordered by `sort` (default cheapest first) and narrowed by `stops`.
+ * When `departureDate` is given, only flights departing that day are returned; no match yields an empty list (FR-2, OQ-5).
  */
 export function searchFlights(flights: Flight[], query: FlightQuery): Flight[] {
-  let results = flights.filter(
+  const day = query.departureDate?.substring(0, 10);
+  const results = flights.filter(
     (f) =>
       includesIgnoreCase(f.origin, query.origin) &&
       includesIgnoreCase(f.destination, query.destination) &&
       f.seats_available >= query.passengers &&
       matchesStops(f, query.stops ?? 'any') &&
       (query.minPrice === undefined || f.price >= query.minPrice) &&
-      (query.maxPrice === undefined || f.price <= query.maxPrice)
+      (query.maxPrice === undefined || f.price <= query.maxPrice) &&
+      (!day || f.departure_at.startsWith(day))
   );
-
-  if (query.departureDate) {
-    const day = query.departureDate.substring(0, 10);
-    const onDay = results.filter((f) => f.departure_at.startsWith(day));
-    if (onDay.length > 0) results = onDay;
-  }
-
   return results.sort(COMPARATORS[query.sort ?? 'price_asc']);
 }

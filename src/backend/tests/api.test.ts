@@ -107,10 +107,22 @@ describe('GET /api/flights/search', () => {
     for (const f of res.body.flights) expect(f.departure_at.startsWith(day)).toBe(true);
   });
 
-  it('falls back to all dates when none match the requested date', async () => {
-    const all = await search('origin=JFK&destination=LAX');
+  // FR-2 / QWAC-2 / DRV-22 / OQ-5 / R-6: regression for the removed "keep all dates" fallback
+  it('returns an empty list with the no-results message when no flight departs on the requested date', async () => {
     const res = await search('origin=JFK&destination=LAX&departure_date=2000-01-01');
-    expect(res.body.total).toBe(all.body.total);
+    expect(res.status).toBe(200);
+    expect(res.body.flights).toEqual([]);
+    expect(res.body.message).toMatch(/No flights found/);
+    expect(res.body.message).toMatch(/different dates/i);
+    expect(res.body.total).toBeUndefined();
+  });
+
+  // FR-2 / QWAC-2 / OQ-5: a date-less search on the same route is unaffected
+  it('does not return other-date flights for a non-matching date, but does without a date', async () => {
+    const withDate = await search('origin=JFK&destination=LAX&departure_date=2000-01-01');
+    const noDate = await search('origin=JFK&destination=LAX');
+    expect(noDate.body.total).toBeGreaterThan(0);
+    expect(withDate.body.flights).toHaveLength(0);
   });
 
   it('excludes flights without enough seats', async () => {
