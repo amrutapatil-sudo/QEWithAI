@@ -1,8 +1,15 @@
-<!-- agent: requirements-analyst | version: 2026-12-10 | step: 1 | trace: run-travel-booking-20261210-3 -->
+<!-- agent: requirements-analyst | version: 2026-12-11 | step: 1 | trace: run-travel-booking-20261211 -->
 # Requirements: Travel Booking App
 
-**Source:** Travel Booking App – PRD (Dec 4, 2026 · Rohan Mukherjee)
-**Version:** 1.2.0
+**Source:** Travel Booking App – PRD (Dec 4, 2026 · Rohan Mukherjee); `docs/jira-stories.md`; `inputs/project-summary.md`
+**Version:** 1.3.0
+
+## Revision History
+
+| Version | Date | Change |
+|---------|------|--------|
+| 1.3.0 | 2026-12-11 | Re-run of Step 1. FR-3 acceptance criteria extended (invalid dates return HTTP 400). FR-1 acceptance clarified (generic 401, logged-out search). Story Coverage now lists S-2 under FR-1/NFR-2 explicitly and flags Draft stories as an open question. Added Revision History. Added OQ-6 and OQ-7. No IDs added or removed. |
+| 1.2.0 | 2026-12-10 | Added Out of Scope section; resolved OQ-4; documented FR-2 fallback bug (OQ-5). |
 
 ---
 
@@ -24,9 +31,9 @@ An MVP travel booking web app where a traveller searches for flights and hotels 
 
 | ID | Requirement | User Story | Priority | Acceptance Criteria | Jira |
 |----|------------|------------|----------|---------------------|------|
-| FR-1 | Register and log in with email and password | As a traveller, I want an account so I can log in | P0 | Email + password registration succeeds; login returns JWT token; invalid credentials return 401 | QWAC-1 (registration); Not Found (login: S-2 is Draft) |
+| FR-1 | Register and log in with email and password | As a traveller, I want an account so I can log in | P0 | Email + password registration succeeds; invalid registration input is rejected with a server-side validation error; login with correct credentials returns a JWT token; invalid credentials return 401 with a generic message that does not reveal which field was wrong; search remains available when logged out | QWAC-1 (registration); Not Found (login: S-2 is Draft) |
 | FR-2 | Search flights by origin, destination, dates and passenger count | As a traveller, I want to find flights for my dates | P0 | Given valid inputs, results appear within 2 s; empty result shows "no results" message with suggestion to change dates | QWAC-2 |
-| FR-3 | Search hotels by city, check-in/out dates and guests | As a traveller, I want to find a place to stay | P0 | Search returns hotels matching the city; an empty city returns HTTP 200 with an empty list and a guidance message | QWAC-3 |
+| FR-3 | Search hotels by city, check-in/out dates and guests | As a traveller, I want to find a place to stay | P0 | Search returns hotels matching the city; an empty city returns HTTP 200 with an empty list and a guidance message; invalid dates return HTTP 400 | QWAC-3 |
 | FR-4 | Results list shows price, times/rating and key details | As a traveller, I want to compare options at a glance | P0 | Each flight shows: airline, origin→destination, departure/arrival time, price, stops, duration; each hotel shows: name, city, star rating, price/night, amenities | QWAC-4, QWAC-5 |
 | FR-5 | Sort by price and duration/rating; filter by price range, stops and amenities | As a traveller, I want to narrow results | P1 | Flights: sortable by price ascending, price descending and duration; filterable by stops (direct, 1 stop, any) and by minimum and maximum price. Hotels: sortable by price and star rating; filterable by max price, free cancellation and amenities (a hotel is shown only if it has all selected amenities) | QWAC-6, QWAC-7 |
 
@@ -49,7 +56,7 @@ An MVP travel booking web app where a traveller searches for flights and hotels 
 
 Every Created story is covered by at least one requirement; none are unmapped.
 
-**Draft stories not created in Jira (no Jira key, not mapped above):** S-2 (Log in and receive a JWT session token; FR-1, NFR-2), S-9 (Meet search and page-load performance targets; NFR-1), S-10 (Secure credentials, transport and inputs; NFR-2).
+**Draft stories not created in Jira (no Jira key, not mapped above):** S-2 (Log in and receive a JWT session token; FR-1, NFR-2), S-9 (Meet search and page-load performance targets; NFR-1), S-10 (Secure credentials, transport and inputs; NFR-2). See OQ-7.
 
 ---
 
@@ -92,5 +99,8 @@ Every Created story is covered by at least one requirement; none are unmapped.
 1. Should flight search support round-trip and multi-city, or one-way only for MVP? *(Assumption: one-way only)*
 2. Which design system or component library beyond Tailwind? *(Assumption: Tailwind only)*
 3. Is Playwright E2E testing in scope for the MVP sprint? *(Assumption: Vitest unit tests only for MVP)*
-4. ~~NFR-4, NFR-5 and NFR-6 originate from the Documentation Sync tool's rules (project instructions, CLAUDE.md), not from the travel booking PRD. Please confirm they apply to the travel app.~~ **Resolved (2026-12-10):** NFR-4, NFR-5 and NFR-6 are confirmed as product requirements for the travel booking app. Source column updated to "PRD + project instructions". Jira column remains Not Found — no new Jira stories requested.
+4. ~~NFR-4, NFR-5 and NFR-6 originate from the Documentation Sync tool's rules, not from the travel booking PRD. Please confirm they apply to the travel app.~~ **Resolved (2026-12-10):** confirmed as product requirements. Jira column remains Not Found — no new Jira stories requested.
 5. **Bug (open):** The flight search currently shows all flights when no date match is found (fallback behavior). This contradicts FR-2, which requires an empty result with the "no results" message and a suggestion to change dates. This is unintended behavior and should be corrected so that a date-matched search with zero results returns the empty-result state described in FR-2.
+6. The hotel search form currently allows a check-out date on or before check-in, and the API then returns 400 (FR-3). Should the form prevent this client-side? *(Proposed default: yes, as a P2 usability improvement; no FR added until confirmed.)*
+7. Draft stories S-2 (login), S-9 (performance) and S-10 (security) have no Jira key, so FR-1 login and NFR-1/NFR-2 have partial Jira traceability. Should they be created in Jira? *(Proposed default: leave Draft; Jira column stays `Not Found`.)*
+8. `docs/travel-booking-prd.pdf` could not be rendered in this run (PDF tooling unavailable); PRD content was taken from the existing requirements and `inputs/project-summary.md`. Re-verify against the PDF when possible.
