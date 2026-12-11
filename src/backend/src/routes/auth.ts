@@ -5,47 +5,15 @@ import { User } from '../types';
 import { signToken } from '../middleware/auth';
 import { asyncHandler } from '../middleware/asyncHandler';
 import { createAuthRateLimiter } from '../middleware/rateLimit';
-import { MAX_EMAIL_LENGTH, MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH } from '../utils/validation';
+import { Fields, validateLogin, validateRegistration } from '../utils/validation';
 
 export const authRouter = Router();
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MIN_PASSWORD_LENGTH = 8;
 const BCRYPT_ROUNDS = 10;
 
 const users = new Map<string, User>();
 
 authRouter.use(['/register', '/login'], createAuthRateLimiter());
-
-type Fields = Record<string, unknown>;
-
-const isMissing = (value: unknown): boolean => value === undefined || value === null || value === '';
-
-/** Returns an error message when a field is not a string or exceeds its limit, otherwise null. */
-function checkText(label: string, value: unknown, maxLength: number): string | null {
-  if (typeof value !== 'string') return `${label} must be a string`;
-  return value.length > maxLength ? `${label} must be at most ${maxLength} characters` : null;
-}
-
-/** Returns an error message for an invalid registration body, or null when valid. */
-function validateRegistration({ name, email, password }: Fields): string | null {
-  if (isMissing(name) || isMissing(email) || isMissing(password)) return 'name, email and password are required';
-  const typeError =
-    checkText('name', name, MAX_NAME_LENGTH) ??
-    checkText('email', email, MAX_EMAIL_LENGTH) ??
-    checkText('password', password, MAX_PASSWORD_LENGTH);
-  if (typeError) return typeError;
-  if (!(name as string).trim()) return 'name, email and password are required';
-  if (!EMAIL_PATTERN.test(email as string)) return 'Invalid email address';
-  if ((password as string).length < MIN_PASSWORD_LENGTH) return `Password must be at least ${MIN_PASSWORD_LENGTH} characters`;
-  return null;
-}
-
-/** Returns an error message for an invalid login body, or null when valid. */
-function validateLogin({ email, password }: Fields): string | null {
-  if (isMissing(email) || isMissing(password)) return 'email and password are required';
-  return checkText('email', email, MAX_EMAIL_LENGTH) ?? checkText('password', password, MAX_PASSWORD_LENGTH);
-}
 
 function authResponse(user: User) {
   return {
