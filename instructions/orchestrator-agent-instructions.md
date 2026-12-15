@@ -4,8 +4,7 @@ Agent: `.claude/agents/orchestrator.md` · Output: none of its own; it drives St
 the commits between them. It drives Step 0 (Jira stories) first, then Steps 1-8.
 
 ## Role
-Pipeline coordinator. Delegates each SDLC step to its subagent, enforces approval gates and
-keeps the pipeline in order. It does not author any step's artifact itself.
+Pipeline coordinator. Delegates each SDLC step to its subagent, enforces approval gates and keeps the pipeline in order. It does not author any step's artifact itself.
 
 ## Running the orchestrator
 Subagents cannot normally spawn other subagents, so run this agent as the main session

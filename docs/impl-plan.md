@@ -1,13 +1,14 @@
 <!-- agent: impl-planner | version: 2026-12-11 | step: 4 | trace: run-travel-booking-20261211 -->
 # Implementation Plan: Travel Booking App
 
-**Version:** 2.0.0
+**Version:** 2.1.0
 **Traces to:** docs/design-review.md (v1.3.0), docs/architecture.md (v1.4.0), docs/requirements.md (v1.3.0)
 
 ## Revision History
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.1.0 | 2026-12-11 | Added T-33 (Open, P1) per human decision: after T-26 removed the FR-2 date fallback, popular-route links (`PopularRoutes.tsx:20`, `departure_date = isoDateFromToday(7)`, about 2026-12-18) return no results because seed flights read in `seed.ts` are dated 2027-02-15 to 2027-02-22 (first 30 matches inspected; full date coverage Not Found). Traces to FR-2 (QWAC-2), OQ-5, DRV-22. No parallel group (see Parallel Group Summary). T-25, T-26, T-27, T-30 already Done; no status change. No other task changed. |
 | 2.0.0 | 2026-12-11 | Re-plan as delta against existing `src/` (DRV-10, human decision 2026-12-11). T-01 to T-20 kept with IDs and marked Existing (baseline; not re-planned, content not re-verified). T-21 to T-24 kept and reconciled: T-21 narrowed to an audit and test gap-fill; T-22 and T-23 narrowed to missing-test gap-fill; T-24 re-scoped to depend on the new `lib/respond.ts` tasks. New: T-25 to T-32. Retired: none. Table now uses the full R-13 column set (Component, Requirements, Jira story, Size, Status). Parallel groups re-labelled (A to E closed as Existing; F re-scoped; G, H added). Added DRV, FR/NFR and Jira coverage tables. Triggered by Step 4 eval recall 0.64 vs 0.90. |
 | 1.0.0 | 2026-12-07 | Initial greenfield plan (T-01 to T-24). |
 
@@ -66,8 +67,9 @@ Jira: QWAC-1 register, QWAC-2 flight search, QWAC-3 hotel search, QWAC-4/5 resul
 | T-23 | (Reconciled) Backend tests: malformed JSON 400, oversize 413, unexpected error generic 500 without stack; add only missing cases; confirm `asyncHandler` forwards async errors | `src/backend/tests`, `middleware/errorHandler.ts` | NFR-5 | Not Found | T-08 | P1 | S | Open | parallel-group-F |
 | T-32 | Tests for operational endpoints `/api/health` and `/api/flights/airports`; recorded as untraced to any FR/NFR (DRV-09). No production change | `src/backend/tests` | Not Found (untraced, DRV-09) | Not Found | T-08 | P2 | S | Open | parallel-group-F |
 | T-24 | (Reconciled, re-scoped) `Not Found` sentinel and empty-result tests across layers: backend empty flights/hotels (200, not 404), unknown route `{error:'Not Found'}`, frontend cards render `Not Found` values as-is and empty/error states show messages | `src/backend/tests`, `FlightCard.tsx`, `HotelCard.tsx`, `FlightResults.tsx`, `HotelResults.tsx` | NFR-6, NFR-5, FR-4 | Not Found | T-28, T-13 | P1 | M | Open | - |
+| T-33 | Make popular-route links return results after T-26 removed the date fallback. Options evaluated: (a) omit `departure_date` from popular-route links in `PopularRoutes.tsx`; the backend already treats the date as optional (`optionalIsoDate` in `routes/flights.ts`), so no backend change; (b) re-date seed flights in `seed.ts` (currently 2027-02-15 to 2027-02-22) to a rolling window, which edits shared seed data used by existing tests (T-19, T-20, T-31) and needs a date helper in the backend. Chosen: (a), least risky (one frontend component, no shared data or backend contract change). Test: component test that clicking each popular route navigates to `/flights` with origin, destination and passengers and no `departure_date`; plus a backend route test that an origin/destination search without a date returns seed results (OQ-5, DRV-22) | `src/frontend/src/components/PopularRoutes.tsx` (+ its test), `src/backend/tests` (test only) | FR-2 | QWAC-2 | T-26 | P1 | S | Open | - |
 
-Dependencies reference IDs only; all Existing tasks are treated as satisfied. No cycles: Open tasks depend only on Existing tasks, or on T-25/T-26/T-27/T-28 (acyclic, in the order G, H, T-24).
+Dependencies reference IDs only; all Existing tasks are treated as satisfied. No cycles: Open tasks depend only on Existing tasks, or on T-25/T-26/T-27/T-28 (acyclic, in the order G, H, T-24; T-33 depends only on Done T-26).
 
 ---
 
@@ -81,6 +83,7 @@ Groups A to E from v1.0.0 cover Existing tasks only and are closed (no dispatch)
 | parallel-group-G | T-25, T-26, T-27, T-30 | Immediately (depend only on Existing tasks) | T-26 edits flight service; T-27 edits `routes/auth.ts` and `utils/validation.ts`; no overlap |
 | parallel-group-H | T-28, T-29, T-31 | Each when its own dependencies finish: T-28 after T-25 and T-26; T-29 after T-25 and T-27; T-31 after T-26 | T-28 and T-31 both touch flight behaviour, different files |
 | (sequential) | T-24 | After T-28 | - |
+| (sequential, no group) | T-33 | Immediately (T-26 Done) | Not grouped: T-21 audits Home, which renders `PopularRoutes.tsx`, and `a11y.test.tsx` references it, so a fix in T-21 could touch the same file; T-33 adds a backend test file that may sit beside T-28 and T-22 tests. Run T-33 as its own change, or after T-21 if both are active |
 
 ---
 
@@ -93,13 +96,13 @@ Groups A to E from v1.0.0 cover Existing tasks only and are closed (no dispatch)
 | T-31 | T-26 | Timing test should measure the corrected (no-fallback) flight search |
 | T-24 | T-28 | Tests the wired `Not Found` mapping and empty-result envelopes |
 
-All other Open tasks (T-21, T-22, T-23, T-25, T-26, T-27, T-30, T-32) are unblocked once this plan is approved.
+All other Open tasks (T-21, T-22, T-23, T-32, T-33) are unblocked once this plan is approved (T-25, T-26, T-27, T-30 are Done).
 
 ---
 
 ## Critical Path
 
-T-25 -> T-28 -> T-24 (also T-26 -> T-28 -> T-24). Secondary: T-27 -> T-29. Existing baseline (T-01 to T-20) is already complete and off the critical path. Durations Not Found.
+T-25 -> T-28 -> T-24 (also T-26 -> T-28 -> T-24). Secondary: T-27 -> T-29. T-33 is off the critical path. Existing baseline (T-01 to T-20) is already complete and off the critical path. Durations Not Found.
 
 ---
 
@@ -108,6 +111,7 @@ T-25 -> T-28 -> T-24 (also T-26 -> T-28 -> T-24). Secondary: T-27 -> T-29. Exist
 - [ ] Each Open task merged as one reviewable change with its tests; each test names its FR/NFR.
 - [ ] `npm test`, `npm run build` and `npm run lint` pass from the repo root.
 - [ ] FR-2: a date-matched flight search with no match returns `{flights: [], message}` suggesting a date change; regression test present (T-26, T-28).
+- [ ] FR-2: popular-route links on Home return seed results (T-33).
 - [ ] NFR-6: `lib/respond.ts` exists, is used by flights, hotels and auth routes, and unit tests show nullish fields emitted as `Not Found` (T-25, T-28, T-29, T-24).
 - [ ] FR-1 / NFR-2: registration and login validation lives in `utils/validation.ts` (T-27).
 - [ ] FR-3: hotel form hints on invalid check-out; server still returns 400 (T-30).
@@ -126,7 +130,7 @@ T-25 -> T-28 -> T-24 (also T-26 -> T-28 -> T-24). Secondary: T-27 -> T-29. Exist
 | Req | Tasks (Open delta in bold) | Covered? |
 |-----|----------------------------|----------|
 | FR-1 | T-05, T-11, T-17, T-19, **T-27, T-29** | Yes |
-| FR-2 | T-03, T-06, T-12, T-15, T-20, **T-25, T-26, T-28** | Yes |
+| FR-2 | T-03, T-06, T-12, T-15, T-20, **T-25, T-26, T-28, T-33** | Yes |
 | FR-3 | T-07, T-12, T-16, **T-25, T-28, T-30** | Yes |
 | FR-4 | T-13, T-15, T-16, **T-24** | Yes |
 | FR-5 | T-06, T-07, T-14, T-15, T-16 | Yes (Existing; no Open task) |
@@ -156,7 +160,7 @@ Requirements not covered by any task: none. Gaps inside a covered requirement: N
 | DRV-15 to DRV-19 | Accepted; architecture/doc edits already made, no code needed | No code task (documentation resolved in architecture 1.3.0/1.4.0) |
 | DRV-20 | Accepted (claim removed); optional guard only if human requests | Not planned |
 | DRV-21 | Deferred to impl plan | T-31 (page load manual) |
-| DRV-22 | Accepted | T-26, T-28 |
+| DRV-22 | Accepted | T-26, T-28, T-33 (popular-route follow-up) |
 
 Every accepted finding that needs code maps to a task.
 
@@ -165,7 +169,7 @@ Every accepted finding that needs code maps to a task.
 | Key | Tasks |
 |-----|-------|
 | QWAC-1 | T-05, T-11, T-17, T-19, T-27, T-29 |
-| QWAC-2 | T-03, T-06, T-12, T-15, T-20, T-26, T-28, T-31 |
+| QWAC-2 | T-03, T-06, T-12, T-15, T-20, T-26, T-28, T-31, T-33 |
 | QWAC-3 | T-03, T-07, T-12, T-16, T-28, T-30 |
 | QWAC-4 | T-13, T-15 |
 | QWAC-5 | T-13, T-16 |

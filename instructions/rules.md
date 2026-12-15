@@ -1,7 +1,6 @@
 # Deterministic Rules
 
-These rules are **always enforced**, regardless of context or agent. They are reusable across
-every pipeline step and every future extension. Each rule has an ID so it can be referenced
+These rules are **always enforced**, regardless of context or agent. They are reusable across every pipeline step and every future extension. Each rule has an ID so it can be referenced
 in findings, signals, and evaluation reports.
 
 Reference domain: **Travel Booking Platform** (see `docs/travel-booking-prd.pdf`).
