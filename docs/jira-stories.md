@@ -1,9 +1,9 @@
-<!-- agent: jira-story-writer | version: 2026-12-07 | step: 0 | trace: run-travel-booking-20261207 -->
+<!-- agent: jira-story-writer | version: 2026-12-16 | step: 0 | trace: run-travel-booking-20261207 -->
 # Jira Stories: Travel Booking App
 
 **Source:** docs/requirements.md (v1.0.0)
 **Target:** Jira project `QWAC`, issue type Story
-**Mode:** Created (approved subset: S-1, S-3, S-4, S-5, S-6, S-7, S-8, S-11). S-2, S-9, S-10 remain Draft. Estimates: Not Found. NFR priorities: Not Found (source states none).
+**Mode:** Created (all stories S-1 to S-11 approved by the human and created 2026-12-16 as QWAC-9..QWAC-19; earlier keys QWAC-1..8 were deleted in Jira and are no longer valid). Estimates: Not Found. NFR priorities: Not Found (source states none).
 
 ---
 
@@ -15,7 +15,7 @@
 - **Priority:** P0
 - **Traces to:** FR-1, NFR-2
 - **Status:** Created
-- **Jira key:** QWAC-1
+- **Jira key:** QWAC-9
 
 ## S-2: Log in and receive a JWT session token
 - **Story:** As a traveller, I want to log in with my email and password, so that I have an authenticated session.
@@ -25,8 +25,8 @@
   - Given I am logged out, When I search flights or hotels, Then search still works (auth optional for search).
 - **Priority:** P0
 - **Traces to:** FR-1, NFR-2
-- **Status:** Draft
-- **Jira key:** Not Found
+- **Status:** Created
+- **Jira key:** QWAC-10
 
 ## S-3: Search flights by origin, destination, dates and passengers
 - **Story:** As a traveller, I want to search flights by origin, destination, dates and passenger count, so that I can find flights for my dates.
@@ -36,7 +36,7 @@
 - **Priority:** P0
 - **Traces to:** FR-2, NFR-1
 - **Status:** Created
-- **Jira key:** QWAC-2
+- **Jira key:** QWAC-11
 
 ## S-4: Search hotels by city, dates and guests
 - **Story:** As a traveller, I want to search hotels by city, check-in/out dates and guests, so that I can find a place to stay.
@@ -46,7 +46,7 @@
 - **Priority:** P0
 - **Traces to:** FR-3
 - **Status:** Created
-- **Jira key:** QWAC-3
+- **Jira key:** QWAC-12
 
 ## S-5: View key details in flight results
 - **Story:** As a traveller, I want each flight result to show its key details, so that I can compare options at a glance.
@@ -55,7 +55,7 @@
 - **Priority:** P0
 - **Traces to:** FR-4
 - **Status:** Created
-- **Jira key:** QWAC-4
+- **Jira key:** QWAC-13
 
 ## S-6: View key details in hotel results
 - **Story:** As a traveller, I want each hotel result to show its key details, so that I can compare options at a glance.
@@ -64,7 +64,7 @@
 - **Priority:** P0
 - **Traces to:** FR-4
 - **Status:** Created
-- **Jira key:** QWAC-5
+- **Jira key:** QWAC-14
 
 ## S-7: Sort and filter flight results
 - **Story:** As a traveller, I want to sort and filter flight results, so that I can narrow them to what suits me.
@@ -75,7 +75,7 @@
 - **Priority:** P1
 - **Traces to:** FR-5
 - **Status:** Created
-- **Jira key:** QWAC-6
+- **Jira key:** QWAC-15
 
 ## S-8: Sort and filter hotel results
 - **Story:** As a traveller, I want to sort and filter hotel results, so that I can narrow them to what suits me.
@@ -87,7 +87,7 @@
 - **Priority:** P1
 - **Traces to:** FR-5
 - **Status:** Created
-- **Jira key:** QWAC-7
+- **Jira key:** QWAC-16
 
 ## S-9: Meet search and page-load performance targets
 - **Story:** As a traveller, I want searches and pages to respond quickly, so that comparing options is not slowed down.
@@ -96,8 +96,8 @@
   - Given a broadband connection, When I load a page, Then it loads in under 3 s.
 - **Priority:** Not Found
 - **Traces to:** NFR-1
-- **Status:** Draft
-- **Jira key:** Not Found
+- **Status:** Created
+- **Jira key:** QWAC-17
 
 ## S-10: Secure credentials, transport and inputs
 - **Story:** As a traveller, I want my credentials and session protected, so that my account is secure.
@@ -108,8 +108,8 @@
   - Given an authenticated user, When a session is managed, Then JWT is used.
 - **Priority:** Not Found
 - **Traces to:** NFR-2
-- **Status:** Draft
-- **Jira key:** Not Found
+- **Status:** Created
+- **Jira key:** QWAC-18
 
 ## S-11: Make search, results and login accessible (WCAG 2.1 AA)
 - **Story:** As a traveller using assistive technology or a keyboard, I want the search, results and login screens to be accessible, so that I can use the app independently.
@@ -120,7 +120,7 @@
 - **Priority:** Not Found
 - **Traces to:** NFR-3
 - **Status:** Created
-- **Jira key:** QWAC-8
+- **Jira key:** QWAC-19
 
 ---
 
