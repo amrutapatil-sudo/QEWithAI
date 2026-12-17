@@ -86,6 +86,13 @@ Named events (STEP_COMPLETE, STEP_FAILED, EVAL_BELOW_THRESHOLD, etc.) are emitte
 `docs/traces/pipeline.log`. The orchestrator reacts via workflows WF-01 through WF-13.
 See `instructions/signals.md` and `instructions/workflows.md`.
 
+### Pipeline state
+`docs/pipeline-state.json` records per-step status (`pending`, `in_progress`, `awaiting_approval`,
+`approved`, `failed`, `skipped`, `unverified`), retries, approval time and commit, so sessions can
+resume without guessing from file presence. It is written only by
+`.claude/scripts/pipeline-state.ps1`, which enforces valid transitions and step order (R-05).
+View it with `/pipeline-status`. Commit it with the step it describes.
+
 ### Guardrails
 Input/output validation, approval gates, least-privilege tool access, and secret redaction
 rules are defined in `instructions/guardrails.md`. Hooks enforce the security rules.
@@ -122,6 +129,7 @@ docs/travel-booking-prd.pdf      reference PRD for the travel booking domain
     trace-tool-use.ps1           PostToolUse: append trace line to pipeline.log  [NEW]
     validate-agent-output.ps1    PostToolUse: check required sections + R-14 gate [NEW]
     enforce-budget.ps1           PostToolUse: BUDGET_80 / BUDGET_EXCEEDED per agent (needs CLAUDE_AGENT_NAME)
+  scripts/pipeline-state.ps1     pipeline state manager (sole writer of docs/pipeline-state.json)
   tech-stack.md                  technology constraints
 docs/                            SDLC artifacts (requirements, architecture, ...)
   traces/                        pipeline.log (+ test-results.json, git-ignored); metrics.jsonl planned

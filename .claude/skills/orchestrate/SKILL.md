@@ -13,8 +13,10 @@ routing, evaluation gates, and observability initialisation.
 
 ## Pre-flight (run once before delegating)
 
-1. **Determine current step:** Scan which gate artifacts exist in `docs/` to find the last
-   completed step. If `--from <n>` is given, start from step n instead.
+1. **Determine current step:** Run `.claude/scripts/pipeline-state.ps1 init` (creates
+   `docs/pipeline-state.json` on first run; existing artifacts start as `unverified`), then
+   `current`. Steps `unverified` need human confirmation before the pipeline advances.
+   If `--from <n>` is given, start from step n instead (earlier steps must still be approved).
 2. **Generate trace ID:** `run-travel-booking-<YYYYMMDD>[-<seq>]`. Set as `$TRACE_ID`.
    Export to the process environment via PowerShell (required for hooks to function):
    ```powershell

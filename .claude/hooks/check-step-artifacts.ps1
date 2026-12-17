@@ -1,6 +1,12 @@
 # Always run from the project root, whatever the caller's working directory is.
 Set-Location (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent)
 # Stop hook: informational SDLC progress summary (never blocks).
+# Prefer the recorded pipeline state (approvals, retries); fall back to artifact presence.
+if (Test-Path 'docs/pipeline-state.json') {
+    $report = & "$PSScriptRoot/../scripts/pipeline-state.ps1" show
+    [Console]::Error.WriteLine("SDLC progress:`n" + ($report -join "`n"))
+    exit 0
+}
 $steps = [ordered]@{
     'jira-stories.md'        = 'Step 0  Jira stories       (docs/jira-stories.md)'
     'requirements.md'        = 'Step 1  Requirements        (docs/requirements.md)'

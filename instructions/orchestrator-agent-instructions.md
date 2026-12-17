@@ -26,10 +26,12 @@ agent.
 | 8 | Pull request | `pr-author` | [pr-author-agent-instructions.md](pr-author-agent-instructions.md) | PR + `CHANGELOG.md` |
 
 ## Procedure (per step)
-1. **Locate the step.** Infer the current step from which artifacts exist. If it is unclear,
-   ask the human.
-2. **Check the gate.** The previous step's artifact must exist and the human must have
-   approved it. If not, stop and say what is missing.
+1. **Locate the step.** Run `pipeline-state.ps1 init` (idempotent), then `current`; the state
+   file `docs/pipeline-state.json` is the source of truth, not which artifacts exist. If it is
+   unclear, ask the human.
+2. **Check the gate.** The previous step's state must be `approved` (or `skipped`). A step
+   shown as `unverified` has an artifact but no recorded approval: ask the human to confirm it
+   or re-run it. If the gate is not met, stop and say what is missing.
 3. **Delegate.** Invoke the step's subagent with a short brief: inputs, expected output,
    scope and constraints. Do not paste secrets or unrelated context.
    Before dispatching, verify the AgentMessage has all required fields (R-09, guardrails.md §1.4):
@@ -52,6 +54,24 @@ agent.
    `docs: add requirements`. End the message with the attribution line configured for the
    session. Commit only after approval and never include secrets.
 8. **Advance** to the next step.
+
+## State Management
+
+All pipeline state changes go through `.claude/scripts/pipeline-state.ps1` (never edit
+`docs/pipeline-state.json` by hand). Run from the repo root as
+`powershell -NoProfile -ExecutionPolicy Bypass -File .claude/scripts/pipeline-state.ps1 set -Step <n> -Status <status> [-Note ".."] [-Commit <sha>]`.
+
+| Moment | Status to record |
+|--------|------------------|
+| Before dispatching a step's subagent | `in_progress` |
+| Subagent output returned and eval passed, presented to the human | `awaiting_approval` |
+| Human explicitly approves | `approved` (then commit; record `-Commit <sha>`) |
+| Subagent failure or eval still failing after retry | `failed` (retry re-enters `in_progress`) |
+| Human explicitly skips Step 0 (from `pending`/`unverified`) | `skipped` |
+
+The script rejects invalid transitions and out-of-order starts (R-05). Only record `approved`
+after an explicit human approval (R-03); the script records approvals, it does not grant them.
+Reopening an approved step downgrades later approvals to `unverified`.
 
 ## Signal Logging (C1, C3, C4)
 

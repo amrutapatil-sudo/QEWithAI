@@ -30,10 +30,17 @@ designs, plans, code, reviews or reports yourself. Each step is done by its suba
 | 7 | Verify | `verifier` | Sequential | `docs/verification-report.md` |
 | 8 | Pull request | `pr-author` | Sequential | PR + `CHANGELOG.md` |
 
+## State
+
+Pipeline state lives in `docs/pipeline-state.json`, written only via
+`.claude/scripts/pipeline-state.ps1` (`init`, `show`, `current`, `set`). Record each transition
+as described in `instructions/orchestrator-agent-instructions.md` (State Management).
+
 ## Per-step procedure
 
 For each **sequential** step:
-1. **Gate check:** previous step's artifact exists and human has approved it. If not, stop.
+1. **Gate check:** previous step's state is `approved` (or `skipped`) in the state file. If it is
+   `unverified`, ask the human to confirm or re-run it. Otherwise stop.
 2. **Signal scan:** read `docs/traces/pipeline.log` for unhandled CIRCUIT_OPEN,
    EVAL_BELOW_THRESHOLD, or SECRET_DETECTED signals. Handle before proceeding (signals.md).
 3. **Build message:** conform to `instructions/schemas/agent-message.schema.json`. Pass only
