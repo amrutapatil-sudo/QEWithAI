@@ -4,6 +4,10 @@ Project-wide instruction documents that the SDLC agents and skills should follow
 conventions, documentation style, review rules, or prompt guidelines.
 
 - One topic per file, named in kebab-case (e.g. `coding-standards.md`).
+- Naming convention: `<agent>-agent-instructions.md` = read by exactly one subagent (per-agent).
+  Files without that suffix (e.g. `guardrails.md`, `rules.md`) are cross-cutting specs that apply
+  to all agents. Do not rename either kind without updating every reference in `CLAUDE.md`,
+  `.claude/agents/`, `.claude/skills/` and `.claude/hooks/`.
 - Instructions must not contradict `../CLAUDE.md`; if they do, `CLAUDE.md` wins.
 - Never put secrets (`.env` values, keys, tokens, credentials) in these files.
 - Missing information is written as the literal string `Not Found`, never invented.

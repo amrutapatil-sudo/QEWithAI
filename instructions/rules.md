@@ -11,8 +11,7 @@ Reference domain: **Travel Booking Platform** (see `docs/travel-booking-prd.pdf`
 ---
 
 ## R-01 — No Invented Data
-**Always emit `Not Found` for any field, section, or value that cannot be determined from the
-available inputs.** Never guess, infer beyond the evidence, or fill gaps with plausible content.
+**Always emit `Not Found` for any field, section, or value that cannot be determined from the available inputs.** Never guess, infer beyond the evidence, or fill gaps with plausible content.
 
 Applies to: all agents, all steps.
 Checked by: `eval-agent`, `validate-agent-output.ps1`.
