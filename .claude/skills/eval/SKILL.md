@@ -47,7 +47,7 @@ Step | Artifact                      | Accuracy | Precision | Recall | Relevance
 
 5. **Highlight any FAIL** rows in the table with a note of which metric(s) missed threshold.
 
-6. **Write pipeline summary** (if evaluating all steps) to `docs/evals/pipeline-summary.md`
+6. **Write pipeline summary** (if evaluating all steps) to `docs/evals/pipeline-eval-summary.md`
    per `evaluation-framework.md §5`.
 
 ## Threshold Reference (from evaluation-framework.md §4)
