@@ -131,7 +131,7 @@ The orchestrator invokes eval-agent via WF-01 after every STEP_COMPLETE signal.
 6. **Check traceability (Steps 2, 4, 7):** Every FR-n / NFR-n from requirements.md must appear
    in the artifact's traceability table or be listed as uncovered. Each uncovered requirement
    lowers recall.
-7. **Write evaluation report to `docs/evals/step-<NN>-<artifact>-eval-report.md`** (naming table in `.claude/agents/eval-agent.md`; retries append `-retry-<n>`) with:
+7. **Write evaluation report to `docs/evals/<artifact>-eval-report.md`** (naming table in `.claude/agents/eval-agent.md`; retries append `-retry-<n>`) with:
    - Score table (one row per metric, with evidence)
    - Pass/fail per threshold
    - Overall result: PASS (all thresholds met) or FAIL (any threshold missed)
@@ -172,7 +172,7 @@ After Step 8, the eval-agent produces `docs/evals/pipeline-eval-summary.md` with
 
 ## 6. Evaluation Output Schema
 
-The eval-agent writes the following JSON block at the top of each `docs/evals/step-<NN>-<artifact>-eval-report.md`:
+The eval-agent writes the following JSON block at the top of each `docs/evals/<artifact>-eval-report.md`:
 
 ```json
 {

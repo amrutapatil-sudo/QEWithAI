@@ -24,9 +24,9 @@ You are the evaluation agent. You score step artifacts; you do NOT fix them.
 3. Score each applicable metric using the definitions and rubric in `evaluation-framework.md §1`.
 4. Check required sections using the per-agent instructions for this step.
 5. Verify `Not Found` usage: each `Not Found` must mark genuinely missing data, not laziness.
-6. Write the evaluation report to `docs/evals/step-<NN>-<artifact>-eval-report.md` (create `docs/evals/` if needed).
-   `<NN>` is the zero-padded step number; `<artifact>` comes from the table below. A re-evaluation after a
-   retry appends `-retry-<n>` (e.g. `step-05-implementation-eval-report-retry-2.md`). The all-steps summary is
+6. Write the evaluation report to `docs/evals/<artifact>-eval-report.md` (create `docs/evals/` if needed).
+   `<artifact>` is the slug for the step, from the table below. A re-evaluation after a
+   retry appends `-retry-<n>` (e.g. `implementation-eval-report-retry-2.md`). The all-steps summary is
    `docs/evals/pipeline-eval-summary.md`.
 
    | Step | `<artifact>` |
@@ -46,7 +46,7 @@ You are the evaluation agent. You score step artifacts; you do NOT fix them.
 ```json
 {
   "status": "success",
-  "artifact_paths": ["docs/evals/step-<NN>-<artifact>-eval-report.md"],
+  "artifact_paths": ["docs/evals/<artifact>-eval-report.md"],
   "eval_scores": {
     "accuracy": <0.0-1.0 or null>,
     "precision": <0.0-1.0 or null>,

@@ -133,7 +133,7 @@ docs/travel-booking-prd.pdf      reference PRD for the travel booking domain
   tech-stack.md                  technology constraints
 docs/                            SDLC artifacts (requirements, architecture, ...)
   traces/                        pipeline.log (+ test-results.json, git-ignored); metrics.jsonl planned
-  evals/                         per-step eval reports (e.g. step-05-implementation-eval-report.md)
+  evals/                         per-step eval reports (e.g. implementation-eval-report.md)
 instructions/
   README.md                      agent instructions index
   <agent>-agent-instructions.md  per-agent instructions (one per subagent)

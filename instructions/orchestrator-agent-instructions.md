@@ -25,6 +25,24 @@ agent.
 | 7 | Verify | `verifier` | [verifier-agent-instructions.md](verifier-agent-instructions.md) | `docs/verification-report.md` |
 | 8 | Pull request | `pr-author` | [pr-author-agent-instructions.md](pr-author-agent-instructions.md) | PR + `CHANGELOG.md` |
 
+## Context slices (R-09)
+Pass only these per step, never raw conversation history:
+
+| Step | Context to pass |
+|------|-----------------|
+| 0 | PRD path in `inputs/`, or `docs/requirements.md` if it exists |
+| 1 | `docs/jira-stories.md` (Created stories only) + `inputs/` PRD path + human answers |
+| 2 | `docs/requirements.md` |
+| 3 | `docs/requirements.md` + `docs/architecture.md` |
+| 4 | `docs/requirements.md` + `docs/architecture.md` + `docs/design-review.md` |
+| 5 | One task row + relevant architecture section |
+| 6 | `docs/requirements.md` + diff of `src/` |
+| 7 | `docs/requirements.md` + `src/` paths + test command |
+| 8 | `docs/verification-report.md` + `CHANGELOG.md` |
+
+Retries and the circuit breaker (3 consecutive failures, reset only by `/reset-pipeline`):
+`agent-config.md §2, §5`; WF-03, WF-04, WF-10.
+
 ## Procedure (per step)
 1. **Locate the step.** Run `pipeline-state.ps1 init` (idempotent), then `current`; the state
    file `docs/pipeline-state.json` is the source of truth, not which artifacts exist. If it is
@@ -105,9 +123,11 @@ echo "{\"run\":\"$CLAUDE_TRACE_ID\",\"steps_without_retry\":N,\"workflow_success
   `Created` stories (with Jira keys) flow into Step 1. If the Atlassian MCP server is not
   authenticated, ask the human to run `/mcp`, or to skip Step 0 explicitly. Commit message:
   `docs: add jira stories`.
-- **Step 5:** run one task from `docs/impl-plan.md` at a time. The implementer proposes the
-  change and waits for human approval before editing. Do not start Step 5 until both
-  `docs/design-review.md` and `docs/impl-plan.md` exist.
+- **Step 5:** the only parallel step. Dispatch one `implementer` per `parallel-group` in
+  `docs/impl-plan.md` concurrently (WF-12; fall back to sequential on failure, WF-13). Each
+  implementer works one task at a time, proposes the change and waits for human approval
+  before editing. Do not start Step 5 until both `docs/design-review.md` and
+  `docs/impl-plan.md` exist.
 - **Step 6 FAIL items:** send them back to `implementer`, then re-run `code-reviewer`.
 - **Step 7 failures:** send them back to `implementer`, then re-run `verifier`.
 - **Step 8:** start only if `docs/verification-report.md` shows passing tests.
